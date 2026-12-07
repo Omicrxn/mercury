@@ -181,16 +181,16 @@ function readRadius(element: HTMLElement, node: IProjectionNode, restore: boolea
 function releaseRadius(node: IProjectionNode) {
 	const element = node.instance as HTMLElement | undefined;
 	if (!element || !authoredRadius.has(element)) return;
+
+	// Motion keeps writing any key the node has a value or binding for, which
+	// would overwrite the authored radius again.
+	const visualElement = node.options.visualElement as HTMLVisualElement | undefined;
+	for (const key of RADIUS_KEYS) {
+		visualElement?.removeValue(key);
+		delete node.latestValues[key];
+	}
 	restoreRadius(element);
 	authoredRadius.delete(element);
-
-	// Motion keeps rendering whatever is left in the node's values or its render
-	// state, which would overwrite the authored radius again.
-	const rendered = (node.options.visualElement as HTMLVisualElement | undefined)?.renderState.style;
-	for (const key of RADIUS_KEYS) {
-		delete node.latestValues[key];
-		if (rendered) delete rendered[key];
-	}
 }
 
 function readNodeOptions(element: HTMLElement, transition: Transition | undefined) {
@@ -240,7 +240,7 @@ function createNode(element: HTMLElement, transition: Transition | undefined): I
 
 	const node = new motion.HTMLProjectionNode(visualElement.latestValues, parent) as IProjectionNode;
 	visualElement.projection = node;
-	node.setOptions({ ...readNodeOptions(element, transition), visualElement });
+	node.setOptions({ ...readNodeOptions(element, transition), visualElement: visualElement as never });
 	node.mount(element);
 	layoutNodes.set(element, node);
 	knownElements.add(element);

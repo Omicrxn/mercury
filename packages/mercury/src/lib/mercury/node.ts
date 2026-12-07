@@ -1,10 +1,11 @@
 import {
 	GroupAnimation,
 	HTMLVisualElement,
+	VisualElement,
+	adoptElement,
 	animateVisualElement,
 	SVGVisualElement,
 	createAnimationState,
-	handOffElementState,
 	isAnimationControls,
 	isControllingVariants,
 	isMotionValue,
@@ -14,6 +15,7 @@ import {
 	resolveVariantFromProps,
 	scrapeHTMLMotionValuesFromProps,
 	scrapeSVGMotionValuesFromProps,
+	supportPlayback,
 	visualElementStore,
 	type AnimationPlaybackControls,
 	type TargetAndTransition,
@@ -145,13 +147,6 @@ function createVisualElement(
 	} = {}
 ): AnyVisualElement {
 	const isSVG = element instanceof SVGElement;
-	const renderState = {
-		style: {},
-		transform: {},
-		transformOrigin: {},
-		vars: {},
-		...(isSVG ? { attrs: {} } : {})
-	};
 	const options = {
 		parent,
 		props,
@@ -159,7 +154,7 @@ function createVisualElement(
 		reducedMotionConfig: config?.reducedMotion,
 		skipAnimations: config?.skipAnimations,
 		blockInitialAnimation: false,
-		visualState: { latestValues, renderState }
+		visualState: { latestValues }
 	} as any;
 	return isSVG
 		? new SVGVisualElement(options)
@@ -173,24 +168,29 @@ const bareVisualElements = new WeakSet<object>();
  * The element's VisualElement: its Mercury node's, or a bare one shared by
  * `presence` and layout animations so everything animating the element goes
  * through the same motion values. `animate(element)` uses it too.
+ *
+ * Motion's node store holds any node that writes to the element — `animate()`
+ * makes a plain one — so only a VisualElement is reused; the values another
+ * node is rendering move over to the new one.
  */
 export function getVisualElement(element: Element): AnyVisualElement {
 	const existing = visualElementStore.get(element);
-	if (existing) return existing;
+	if (existing instanceof VisualElement) return existing;
 	const visualElement = createVisualElement(element);
 	bareVisualElements.add(visualElement);
-	handOffElementState(element, visualElement as any);
+	adoptElement(element, visualElement);
 	visualElement.mount(element);
 	return visualElement;
 }
 
-/** Take over a bare VisualElement's motion values and projection. */
-function adopt(previous: AnyVisualElement, visualElement: AnyVisualElement) {
-	previous.values.forEach((value: unknown, key: string) => {
-		if (!visualElement.hasValue(key) && !(key in visualElement.latestValues)) {
-			visualElement.addValue(key, value);
-		}
-	});
+/**
+ * Take over a bare VisualElement's motion values and projection. Values the
+ * new node starts with (its `initial`) win over the ones it takes over.
+ */
+function adopt(element: Element, previous: AnyVisualElement, visualElement: AnyVisualElement) {
+	for (const key in visualElement.latestValues) {
+		if (previous.values.has(key)) previous.removeValue(key);
+	}
 	for (const key in previous.latestValues) {
 		if (!(key in visualElement.latestValues)) {
 			visualElement.latestValues[key] = previous.latestValues[key];
@@ -203,10 +203,14 @@ function adopt(previous: AnyVisualElement, visualElement: AnyVisualElement) {
 		projection.setOptions({ visualElement });
 		visualElement.projection = projection;
 	}
+	// Moves the remaining values, making the new node their owner.
+	adoptElement(element, visualElement);
 	previous.unmount();
 }
 
 function createInstance(animations: AnimationPlaybackControls[]): AnimationInstance {
+	// Motion only gives its animations playback controls once something asks for them.
+	supportPlayback();
 	const controls = new GroupAnimation(animations);
 	const track = () => {
 		instance.completed = false;
@@ -342,10 +346,10 @@ export class MercuryNode {
 		const { element, visualElement } = this;
 		const previous = visualElementStore.get(element);
 		if (previous && previous !== visualElement && bareVisualElements.has(previous)) {
-			adopt(previous, visualElement);
+			adopt(element, previous, visualElement);
 		} else {
 			// Values `animate(element)` has been rendering move over, so they compose.
-			handOffElementState(element, visualElement);
+			adoptElement(element, visualElement);
 		}
 		visualElement.mount(element);
 		// Render `initial` now: attachments run before the browser paints the new element.
