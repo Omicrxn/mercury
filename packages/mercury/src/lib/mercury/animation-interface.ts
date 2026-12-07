@@ -1,6 +1,7 @@
 import type {
 	AnimationPlaybackControls,
 	BoundingBox,
+	DragConstraintsFunction,
 	Easing,
 	MotionNodeOptions,
 	MotionValue,
@@ -28,9 +29,9 @@ export interface ViewportOptions {
 
 /**
  * Options for the `mercury()` attachment. These are Motion's `motion.*` component props
- * (`initial`, `animate`, `exit`, `variants`, `transition`, `whileHover`, `whileTap`,
- * `whileFocus`, `whileDrag`, `whileInView`, `drag*`, `onPan*`, `layout`, `layoutId`, …),
- * applied to the element the attachment is on.
+ * (`initial`, `animate`, `exit`, `variants`, `transition`, `whileHover`, `whileTap`, `tap`,
+ * `whileFocus`, `whileDrag`, `whileInView`, `drag*`, `onPan*`, `pinch`, `whilePinch`,
+ * `layout`, `layoutId`, …), applied to the element the attachment is on.
  */
 export interface MercuryOptions extends Omit<
 	MotionNodeOptions,
@@ -40,6 +41,7 @@ export interface MercuryOptions extends Omit<
 	| 'layoutDependency'
 	| 'layoutAnchor'
 	| 'ignoreStrict'
+	| 'fx'
 	| '_dragX'
 	| '_dragY'
 	| 'data-framer-portal-id'
@@ -48,9 +50,10 @@ export interface MercuryOptions extends Omit<
 	viewport?: ViewportOptions;
 	/**
 	 * Constrains dragging: pixel offsets from the element's position (`{ left, right, top, bottom }`),
-	 * or an element (or `{ current }` ref) whose box the element must stay inside.
+	 * an element (or `{ current }` ref) whose box the element must stay inside, or a function
+	 * called as each drag starts that returns the point to move the element to.
 	 */
-	dragConstraints?: false | Partial<BoundingBox> | ElementRef;
+	dragConstraints?: false | Partial<BoundingBox> | ElementRef | DragConstraintsFunction;
 	/** Start drags from another element's pointer events, see `createDragControls()`. */
 	dragControls?: DragControls;
 	/**

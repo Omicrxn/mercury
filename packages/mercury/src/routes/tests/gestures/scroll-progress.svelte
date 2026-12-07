@@ -21,6 +21,13 @@
 		<span class="w-10 text-right text-sm tabular-nums" {@attach mercury({ text: percent })}>0%</span
 		>
 	</div>
+	<!-- Opacity bound straight to the progress value: the browser plays it on a ScrollTimeline where it can. -->
+	<div
+		data-testid="accelerated-progress"
+		class="h-1 rounded-full bg-blue-500"
+		style="opacity: 0"
+		{@attach mercury({ style: { opacity: scrollYProgress } })}
+	></div>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex (The scroll region needs keyboard focus to scroll.) -->
 	<div
 		bind:this={container}

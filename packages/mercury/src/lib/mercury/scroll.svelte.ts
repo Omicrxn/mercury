@@ -1,4 +1,13 @@
-import { motionValue, scroll, type MotionValue } from 'motion';
+import {
+	bindAccelerate,
+	cancelFrame,
+	frame,
+	motionValue,
+	scroll,
+	supportsScrollTimeline,
+	type AnimationPlaybackControlsWithThen,
+	type MotionValue
+} from 'motion';
 import type { ElementRef } from './animation-interface.js';
 
 type Getter<T> = T | (() => T);
@@ -18,6 +27,12 @@ export interface ScrollValues {
 	scrollY: MotionValue<number>;
 	scrollXProgress: MotionValue<number>;
 	scrollYProgress: MotionValue<number>;
+	/**
+	 * The maximum scroll offset of each axis, so the distance from the end of the
+	 * container is `scrollYLength.get() - scrollY.get()`.
+	 */
+	scrollXLength: MotionValue<number>;
+	scrollYLength: MotionValue<number>;
 }
 
 const resolve = (value: Getter<ElementRef>): Element | null | undefined => {
@@ -25,6 +40,41 @@ const resolve = (value: Getter<ElementRef>): Element | null | undefined => {
 	if (!ref) return undefined;
 	return ref instanceof Element ? ref : ref.current;
 };
+
+/**
+ * Like Motion's `useScroll()`: where the browser has `ScrollTimeline`, a progress
+ * value rendered with `mercury({ style })` is played by the browser, off the main
+ * thread, instead of being set on every scroll event. Only for a container's own
+ * scroll: tracking a `target` or custom `offset` stays in JS.
+ */
+function accelerate(axis: 'x' | 'y', options: ScrollValuesOptions) {
+	if (typeof window === 'undefined' || options.target || options.offset) return undefined;
+	if (!supportsScrollTimeline()) return undefined;
+	return {
+		bind: bindAccelerate,
+		factory: (animation: AnimationPlaybackControlsWithThen) => {
+			let cleanup: VoidFunction | undefined;
+			// Wait for a bound container before attaching, rather than tracking the page.
+			const start = () => {
+				const container = options.container ? resolve(options.container) : undefined;
+				if (options.container && !container) {
+					frame.read(start);
+					return;
+				}
+				cleanup = scroll(animation, { axis, container: (container ?? undefined) as HTMLElement });
+			};
+			start();
+			return () => {
+				cancelFrame(start);
+				cleanup?.();
+			};
+		},
+		times: [0, 1],
+		keyframes: [0, 1],
+		ease: (v: number) => v,
+		duration: 1
+	};
+}
 
 /**
  * Motion's `useScroll()`: motion values for scroll position and progress, to pass to
@@ -38,8 +88,12 @@ export function scrollValues(options: ScrollValuesOptions = {}): ScrollValues {
 		scrollX: motionValue(0),
 		scrollY: motionValue(0),
 		scrollXProgress: motionValue(0),
-		scrollYProgress: motionValue(0)
+		scrollYProgress: motionValue(0),
+		scrollXLength: motionValue(0),
+		scrollYLength: motionValue(0)
 	};
+	values.scrollXProgress.accelerate = accelerate('x', options);
+	values.scrollYProgress.accelerate = accelerate('y', options);
 
 	$effect(() => {
 		const container = options.container ? resolve(options.container) : undefined;
@@ -48,11 +102,13 @@ export function scrollValues(options: ScrollValuesOptions = {}): ScrollValues {
 		if ((options.container && !container) || (options.target && !target)) return;
 
 		return scroll(
-			(_progress: number, info: any) => {
-				values.scrollX.set(info.x.current);
-				values.scrollXProgress.set(info.x.progress);
-				values.scrollY.set(info.y.current);
-				values.scrollYProgress.set(info.y.progress);
+			(_progress, { x, y }) => {
+				values.scrollX.set(x.current);
+				values.scrollXProgress.set(x.progress);
+				values.scrollXLength.set(x.scrollLength);
+				values.scrollY.set(y.current);
+				values.scrollYProgress.set(y.progress);
+				values.scrollYLength.set(y.scrollLength);
 			},
 			{
 				container: (container ?? undefined) as HTMLElement | undefined,
