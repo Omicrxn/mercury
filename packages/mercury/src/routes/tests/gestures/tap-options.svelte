@@ -5,7 +5,10 @@
 	let held = $state(0);
 	let count = $state(0);
 
-	const pressed = { scale: 0.94, transition: { type: 'spring' as const, stiffness: 600, damping: 30 } };
+	const pressed = {
+		scale: 0.94,
+		transition: { type: 'spring' as const, stiffness: 600, damping: 30 }
+	};
 	const buttonClass =
 		'rounded-md border border-slate-500 bg-blue-200 px-4 py-2 text-sm font-medium text-slate-800 select-none';
 </script>

@@ -26,6 +26,8 @@ import Slideshow from '../../../../examples/slideshow.svelte';
 import DragControls from '../../../../examples/drag-controls.svelte';
 import ScrollProgress from '../../../../examples/scroll-progress.svelte';
 import Focus from '../../../../examples/focus.svelte';
+import TapOptions from '../../../../examples/tap-options.svelte';
+import Pinch from '../../../../examples/pinch.svelte';
 
 export const examples = {
 	'basic-animation': { component: BasicAnimation, isPremium: false },
@@ -55,7 +57,9 @@ export const examples = {
 	slideshow: { component: Slideshow, isPremium: false },
 	'drag-controls': { component: DragControls, isPremium: false },
 	'scroll-progress': { component: ScrollProgress, isPremium: false },
-	focus: { component: Focus, isPremium: false }
+	focus: { component: Focus, isPremium: false },
+	'tap-options': { component: TapOptions, isPremium: false },
+	pinch: { component: Pinch, isPremium: false }
 };
 
 export type ExampleSlug = keyof typeof examples;

@@ -14,7 +14,7 @@ Mercury aims to bring layout-aware, fine-grained animations to Svelte in a way t
 - **Shared layout transitions** – Mercury enables elements to animate seamlessly across layouts using `layoutId`s, making complex interactions feel effortless.
 - **Presence animations** – Full support for presence animations brings component mount/unmount animations similar to what Framer Motion offers, but in a Svelte-native way.
 - **Minimal friction** – The API is designed to be declarative, composable, and minimal. It scales from simple transitions to advanced UI flows without boilerplate.
-- **Powered by Motion** – Mercury runs [Motion](https://motion.dev/)'s own engine and takes Motion's props — `initial`, `animate`, `exit`, variants, `while*` gestures, drag, layout — so Motion's documentation applies. You can use Motion's utilities, motion values, and [easing functions](https://motion.dev/docs/easing-functions) seamlessly alongside Mercury.
+- **Powered by Motion** – Mercury runs [Motion](https://motion.dev/)'s own engine and takes Motion's props — `initial`, `animate`, `exit`, variants, `while*` gestures, drag, pinch, layout — so Motion's documentation applies. You can use Motion's utilities, motion values, and [easing functions](https://motion.dev/docs/easing-functions) seamlessly alongside Mercury.
 
 ## Philosophy
 

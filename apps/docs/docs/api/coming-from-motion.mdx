@@ -3,7 +3,7 @@ title: Coming from Motion
 description: Every motion/react API and its Mercury equivalent.
 ---
 
-Mercury is Motion for Svelte: it runs Motion's own engine — its `VisualElement`, animation state, gestures, drag and layout projection — and maps Motion's React API onto Svelte attachments and transitions. Motion's options keep their names and behave the same, so Motion's documentation applies.
+Mercury is Motion for Svelte: it runs Motion's own engine — its `VisualElement`, animation state, gestures, drag, pinch and layout projection — and maps Motion's React API onto Svelte attachments and transitions. Motion's options keep their names and behave the same, so Motion's documentation applies.
 
 ## Components and props
 
@@ -13,12 +13,13 @@ Mercury is Motion for Svelte: it runs Motion's own engine — its `VisualElement
 | `initial`, `animate`, `transition`        | same — see [Animate](/api/animate)                                   |
 | `variants`, `custom`, `inherit`           | same — see [Variants](/api/variants)                                 |
 | `exit`                                    | same, with `transition:presence` on the element — see [Presence](/api/presence) |
-| `whileHover`, `whileTap`, `whileFocus`, `whileInView`, `whileDrag` | same — see [Gestures](/api/gestures)        |
-| `onHoverStart/End`, `onTap`, `onTapStart`, `onTapCancel` | same                                                  |
+| `whileHover`, `whileTap`, `whileFocus`, `whileInView`, `whileDrag`, `whilePinch` | same — see [Gestures](/api/gestures) |
+| `onHoverStart/End`, `onTap`, `onTapStart`, `onTapCancel`, `tap` | same                                           |
 | `viewport`, `onViewportEnter/Leave`       | same; `viewport.root` also takes an element                          |
 | `onPan`, `onPanStart`, `onPanEnd`, `onPanSessionStart` | same                                                    |
 | `drag`, `dragConstraints`, `dragElastic`, `dragMomentum`, `dragTransition`, `dragSnapToOrigin`, `dragDirectionLock`, `dragPropagation`, `dragListener`, `onDrag*`, `onDirectionLock`, `onMeasureDragConstraints` | same; `dragConstraints` also takes an element |
 | `useDragControls()`                        | `createDragControls()`                                              |
+| `pinch` (with `pinchFeatures`)            | `pinch` — always available, nothing to load                          |
 | `style={{ x }}` with motion values        | `mercury({ style: { x } })` — see [Motion values](/api/motion-values) |
 | `<motion.span>{motionValue}</motion.span>` | `mercury({ text: motionValue })`                                    |
 | `onAnimationStart`, `onAnimationComplete`, `onUpdate` | same                                                     |
@@ -56,7 +57,7 @@ See [Layout animations](/api/layout-animations).
 | `<MotionConfig>`                          | `{@attach motionConfig({ … })}` — see [Configuration](/api/configuration) |
 | `useReducedMotion()`                      | `prefersReducedMotion` from `svelte/motion`                          |
 | `useMotionValue`, `useTransform`, `useSpring`, `useMotionTemplate` | `motionValue`, `transformValue` / `mapValue`, `springValue` from `motion` |
-| `useScroll()`                             | `scrollValues()`                                                     |
+| `useScroll()`                             | `scrollValues()`, with the same `scrollXLength` / `scrollYLength`    |
 | `useInView()`                             | `inView()` from `motion`, or `whileInView`                           |
 | `useAnimate()`                            | `animate()` from `motion` — on an element Mercury animates, it shares the same motion values |
 | `useAnimationFrame()`                     | `frame.update(callback, true)` from `motion`                         |

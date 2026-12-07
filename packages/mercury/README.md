@@ -1,6 +1,6 @@
 # Mercury
 
-**Mercury** is [Motion](https://motion.dev/) for Svelte 5. It runs Motion's own engine — its animation state, variants, gestures, drag and layout projection — behind Svelte **attachments** and **transitions**, so Motion's props work in Svelte with no wrapper components.
+**Mercury** is [Motion](https://motion.dev/) for Svelte 5. It runs Motion's own engine — its animation state, variants, gestures, drag, pinch and layout projection — behind Svelte **attachments** and **transitions**, so Motion's props work in Svelte with no wrapper components.
 
 ## Documentation
 
@@ -24,7 +24,7 @@
 
 - **Motion's props** — `initial`, `animate`, `exit`, `transition` (springs, keyframes, per-value transitions), `transitionEnd`
 - **Variants** — named states that propagate to children, with `staggerChildren`, `delayChildren` and `when`
-- **Gestures** — `whileHover`, `whileTap`, `whileFocus`, `whileInView` / `viewport`, pan, and Motion's full drag gesture (constraints, elasticity, momentum, snap to origin, drag controls)
+- **Gestures** — `whileHover`, `whileTap` (with double tap, long press and repeat via `tap`), `whileFocus`, `whileInView` / `viewport`, pan, `pinch` / `whilePinch`, and Motion's full drag gesture (constraints, elasticity, momentum, snap to origin, drag controls)
 - **Presence animations** — enter/exit with `transition:presence` (`mode`, `custom`, `onExitComplete`)
 - **Layout animations** — Motion's layout engine: size/position transitions and shared `layoutId` morphs
 - **Motion values** — render motion values with `style`, scroll-linked values with `scrollValues()`
@@ -33,7 +33,7 @@
 ## Requirements
 
 - Svelte 5
-- Motion 14 (peer dependency)
+- Motion 15 (peer dependency)
 
 ## Installation
 
@@ -141,7 +141,7 @@ Motion's own utilities — `motionValue`, `transformValue`, `springValue`, `stag
 
 ## Acknowledgments
 
-Mercury is built on the shoulders of giants. Special thanks to the creators and maintainers of [Svelte](https://svelte.dev/) and [Motion](https://motion.dev/) — Mercury's drag and pan gestures are ported from Motion's (MIT) — and to [@Char2sGu](https://github.com/Char2sGu) for helping integrate layout projections into the library.
+Mercury is built on the shoulders of giants. Special thanks to the creators and maintainers of [Svelte](https://svelte.dev/) and [Motion](https://motion.dev/) — Mercury's gesture features follow Motion's (MIT) — and to [@Char2sGu](https://github.com/Char2sGu) for helping integrate layout projections into the library.
 
 ## License
 

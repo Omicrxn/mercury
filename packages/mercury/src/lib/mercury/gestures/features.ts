@@ -250,8 +250,7 @@ class PanGesture implements Feature {
 	private createHandlers() {
 		const { onPanSessionStart, onPanStart, onPan, onPanEnd } = this.node.visualElement.getProps();
 		const asyncHandler =
-			(handler?: (event: Event, info: PanInfo) => void) =>
-			(event: Event, info: PanInfo) => {
+			(handler?: (event: Event, info: PanInfo) => void) => (event: Event, info: PanInfo) => {
 				if (handler) frame.update(() => handler(event, info), false, true);
 			};
 		return {
@@ -419,7 +418,8 @@ class DragGesture implements Feature {
 			const offset = parseFloat(value.get()) || 0;
 			let next = offset + direction[axis] * step;
 			const range = this.keyboardRange(axis, props, offset);
-			if (range) next = Math.max(Math.min(next, Math.max(range.max, offset)), Math.min(range.min, offset));
+			if (range)
+				next = Math.max(Math.min(next, Math.max(range.max, offset)), Math.min(range.min, offset));
 			value.stop();
 			value.set(next);
 		}
@@ -484,10 +484,8 @@ class PinchGesture implements Feature {
 		// The latest enabled options, read before each step of a gesture, so a
 		// pinch disabled mid-way still calls its `onEnd`.
 		let options: PinchProps = {};
-		const call =
-			(key: 'onStart' | 'onMove' | 'onEnd') =>
-			(event: Event, info: PinchInfo) =>
-				options[key]?.(event, info);
+		const call = (key: 'onStart' | 'onMove' | 'onEnd') => (event: Event, info: PinchInfo) =>
+			options[key]?.(event, info);
 
 		this.stop = addPinchListeners(
 			element,

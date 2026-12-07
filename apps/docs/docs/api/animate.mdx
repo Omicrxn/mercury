@@ -187,7 +187,7 @@ To stagger children from a parent — and in reverse on the way out — use [var
 
 ## Animatable values
 
-Anything Motion animates: transforms as independent values (`x`, `y`, `scale`, `rotate`, `skewX`…), colors, CSS variables (`'--progress'`), `filter`, `clipPath`, `boxShadow`, `width` / `height` (including to and from `'auto'`), and SVG attributes such as `pathLength`, `pathOffset`, `cx` or `d` on SVG elements:
+Anything Motion animates: transforms as independent values (`x`, `y`, `scale`, `rotate`, `skewX`…), colors, CSS variables (`'--progress'`), `filter`, `clipPath`, `boxShadow`, `width` / `height` (including to and from `'auto'`), and SVG values such as `pathLength`, `pathOffset`, `cx` or `d` on SVG elements:
 
 ```svelte
 <svg viewBox="0 0 100 100">
@@ -197,6 +197,8 @@ Anything Motion animates: transforms as independent values (`x`, `y`, `scale`, `
 	/>
 </svg>
 ```
+
+Motion writes SVG values the browser supports as CSS properties — `cx`, `r`, `fill`, `strokeWidth`… — as inline styles, and the rest (`d`, `viewBox`) as attributes. An animated `fill` therefore overrides a stylesheet's `fill`, and the attribute keeps its first value: read the current one with `getComputedStyle()`. A looping `pathOffset` on a partial `pathLength` wraps around the path; set `pathSpacing: 1` to have the segment leave the path's end instead.
 
 See [Motion's docs](https://motion.dev/docs/animate) for the full list.
 

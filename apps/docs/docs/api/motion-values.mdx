@@ -83,6 +83,8 @@ Options:
 
 `container` and `target` take an element, a `{ current }` ref, or a getter — `() => element` — so they can point at elements bound with `bind:this`; tracking starts once they're set.
 
-Returned values: `scrollX`, `scrollY` (pixels) and `scrollXProgress`, `scrollYProgress` (0–1).
+Returned values: `scrollX`, `scrollY` (pixels), `scrollXProgress`, `scrollYProgress` (0–1), and `scrollXLength`, `scrollYLength` — the maximum scroll offset, so `scrollYLength.get() - scrollY.get()` is the distance left to the end.
+
+When the browser supports `ScrollTimeline` and you track a container's own scroll (no `target` or `offset`), a progress value bound straight to `opacity`, `filter`, `clipPath` or `transform` is played by the browser, off the main thread — as with Motion's `useScroll()`. Values derived from it, like `springValue(scrollYProgress)`, update from JavaScript.
 
 For animations that play when an element scrolls into view, see [`whileInView`](/api/gestures#in-view). For scroll-linked animations without motion values, Motion's [`scroll()`](https://motion.dev/docs/scroll) works on any element.

@@ -240,7 +240,10 @@ function createNode(element: HTMLElement, transition: Transition | undefined): I
 
 	const node = new motion.HTMLProjectionNode(visualElement.latestValues, parent) as IProjectionNode;
 	visualElement.projection = node;
-	node.setOptions({ ...readNodeOptions(element, transition), visualElement: visualElement as never });
+	node.setOptions({
+		...readNodeOptions(element, transition),
+		visualElement: visualElement as never
+	});
 	node.mount(element);
 	layoutNodes.set(element, node);
 	knownElements.add(element);
