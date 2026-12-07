@@ -194,6 +194,10 @@ Presence animations are interruptible, like Motion's:
 `presence` respects the user's `prefers-reduced-motion` setting: the shorthand adds and removes elements without animating, and Motion-style exits follow Mercury's [reduced motion](/api/configuration#reduced-motion) rules.
 :::
 
+## Accessibility
+
+Like `<AnimatePresence>`, an exiting element is made `inert` while it animates out, so focus and clicks can't land on something that's leaving. If the exit is reversed, it's interactive again.
+
 ## Caveats & differences from Motion
 
 `presence` is built directly on Svelte transitions instead of a wrapper component. The common cases map over cleanly, but a few rules come from Svelte's model rather than Mercury and are worth knowing up front.

@@ -61,8 +61,10 @@ const NODE_EXIT = Symbol('mercury:presence-node-exit');
 const WAIT_REGISTERED = Symbol('mercury:presence-wait');
 const NATURAL_VALUES = Symbol('mercury:presence-natural');
 const AUTHORED_STYLES = Symbol('mercury:presence-authored');
+const WAS_INERT = Symbol('mercury:presence-inert');
 
 type WithPresence = HTMLElement & {
+	[WAS_INERT]?: boolean;
 	[PRESENCE_STATE]?: PresenceState;
 	[NODE_EXIT]?: NodeExitState;
 	/** Token identifying the play that registered a wait-mode exit on this element. */
@@ -200,6 +202,7 @@ const clearPresence = (element: HTMLElement): void => {
 	if (!state) return;
 	state.controls.stop();
 	state.restore?.();
+	if (state.direction === 'out') releaseInert(element);
 	finishOutWait(element);
 	el[PRESENCE_STATE] = undefined;
 };
@@ -285,6 +288,24 @@ const finishOutWait = (element: HTMLElement): void => {
  * A finished exit lets a waiting enter start. The exiting element is hidden first: Svelte
  * may only remove it a frame later, and the entering element must not share the page with it.
  */
+/**
+ * Like AnimatePresence, an exiting element is `inert`: focus and clicks can't land on
+ * something that's leaving. A reversed exit gives it back.
+ */
+function makeInert(element: HTMLElement) {
+	const el = element as WithPresence;
+	if (el[WAS_INERT] !== undefined) return;
+	el[WAS_INERT] = element.inert;
+	element.inert = true;
+}
+
+function releaseInert(element: HTMLElement) {
+	const el = element as WithPresence;
+	if (el[WAS_INERT] === undefined) return;
+	element.inert = el[WAS_INERT];
+	el[WAS_INERT] = undefined;
+}
+
 function completeExit(element: HTMLElement, mode: PresenceMode) {
 	if (mode === 'wait' && (element as WithPresence)[WAIT_REGISTERED]) element.style.display = 'none';
 	finishOutWait(element);
@@ -521,6 +542,7 @@ export const presence = (
 			onExitComplete?.();
 		};
 
+		makeInert(element);
 		const controls = begin('out', spec.targets, spec.transition, finishOnce, restore);
 		const fallbackMs = ((spec.transition as { duration?: number })?.duration ?? 0.3) * 1000;
 		let sawProgress = false;
@@ -532,6 +554,7 @@ export const presence = (
 				// `out:`-only directives never get an 'in' play on reversal — Svelte aborts the
 				// outro and emits a reset `tick(1, 0)` instead. Recover by animating back.
 				if (t >= 1) {
+					releaseInert(element);
 					if (sawProgress) recoverFromExit();
 					return;
 				}
@@ -552,6 +575,7 @@ export const presence = (
 		if (!state) return;
 		el[NODE_EXIT] = undefined;
 		state.restore?.();
+		releaseInert(element);
 		void state.node.setPresent(true);
 	};
 
@@ -561,6 +585,7 @@ export const presence = (
 			restore: mode === 'popLayout' ? applyPopLayout(element) : undefined
 		};
 		el[NODE_EXIT] = state;
+		makeInert(element);
 
 		let finished = false;
 		const finishOnce = () => {
@@ -581,6 +606,7 @@ export const presence = (
 			duration: estimateExitMs(node),
 			tick: (t: number) => {
 				if (t >= 1) {
+					releaseInert(element);
 					if (sawProgress) reverseNodeExit();
 					return;
 				}
@@ -597,6 +623,7 @@ export const presence = (
 		resolved = true;
 		if ((opts?.direction ?? options.direction) === 'in') {
 			releaseWait();
+			releaseInert(element);
 			if (el[NODE_EXIT]) reverseNodeExit();
 			else if (enterSpec || exitSpec) runEnter();
 			// Motion drives the visuals; a zero-length intro keeps Svelte's bookkeeping out of

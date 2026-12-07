@@ -42,8 +42,6 @@ export interface MercuryOptions extends Omit<
 	| 'layoutAnchor'
 	| 'ignoreStrict'
 	| 'fx'
-	| '_dragX'
-	| '_dragY'
 	| 'data-framer-portal-id'
 	| 'data-framer-appear-id'
 > {

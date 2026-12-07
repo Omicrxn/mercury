@@ -121,6 +121,7 @@ Set `drag: true` to make an element draggable, or `drag: 'x'` / `'y'` to lock it
 - `dragPropagation`: let a drag on this element also drag draggable ancestors.
 - `dragListener: false`: only start drags through `dragControls`.
 - `onMeasureDragConstraints(constraints)`: adjust the measured constraints.
+- `_dragX` / `_dragY`: motion values to write the drag to instead of the element's `x` / `y`. The element stays put, so a drag can drive something else — a dial's rotation, a slider's value.
 - Events: `onDragStart(event, info)`, `onDrag(event, info)`, `onDragEnd(event, info)` and `onDragTransitionEnd()`.
 
 ```svelte

@@ -469,6 +469,9 @@ export function snapshotLayout(
 	};
 
 	try {
+		// The animations it resolves with are handed to the caller, so they need
+		// Motion's playback controls.
+		motion.supportPlayback();
 		flushPendingFrame();
 
 		// Nodes of elements that left the DOM outside of a layout update (e.g. after
