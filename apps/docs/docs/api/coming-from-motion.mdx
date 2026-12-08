@@ -60,10 +60,22 @@ See [Layout animations](/api/layout-animations).
 | `useScroll()`                             | `scrollValues()`, with the same `scrollXLength` / `scrollYLength`    |
 | `useInView()`                             | `inView()` from `motion`, or `whileInView`                           |
 | `useAnimate()`                            | `animate()` from `motion` — on an element Mercury animates, it shares the same motion values |
-| `useAnimate()`'s scope                    | `scopeMotion(element, setup)` from `motion` in an attachment, returning `() => scope.cancel()` |
+| `useScopeMotion()`, `useAnimate()`'s scope | `scopeMotion(element, setup)` from `motion` in an attachment, returning `() => scope.cancel()` |
+| `useAnimationControls()`                  | change `animate` from state, or use the `instance` controls          |
 | `<AnimateView>`                            | `animateView()` from `motion`                                        |
 | `useAnimationFrame()`                     | `frame.update(callback, true)` from `motion`                         |
+| `useMotionValueEvent(value, 'change', f)` | `value.on('change', f)`, returned from an `$effect` to unsubscribe   |
+| `useFollowValue()`                        | `followValue()` from `motion`                                        |
+| `useVelocity(value)`                      | `value.getVelocity()`                                                |
+| `useCycle()`                              | Svelte `$state`                                                      |
+| `useIsPresent()`, `usePresence()`, `usePresenceData()` | `transition:presence`, with `custom` for the data       |
 | `stagger()`, easing functions, `spring()` | import from `motion`                                                 |
+
+## Not in Mercury
+
+- **`<Reorder.Group>` / `<Reorder.Item>`.** Drag-to-reorder lists aren't built in yet. `drag` plus a `layout()` group triggered by the list gets close.
+- **`<LazyMotion>` and `m`.** Mercury loads every feature with the attachment, so there's nothing to load lazily.
+- **Motion+ features**, such as the `fx` prop and its `<FX>` effects.
 
 ## Svelte-specific
 

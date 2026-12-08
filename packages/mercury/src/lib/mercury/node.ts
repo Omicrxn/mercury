@@ -191,6 +191,8 @@ function adopt(element: Element, previous: AnyVisualElement, visualElement: AnyV
 	for (const key in visualElement.latestValues) {
 		if (previous.values.has(key)) previous.removeValue(key);
 	}
+	// Keys with no motion value, like the authored radius the layout engine scale-corrects,
+	// only live in `latestValues`, so `adoptElement` doesn't move them.
 	for (const key in previous.latestValues) {
 		if (!(key in visualElement.latestValues)) {
 			visualElement.latestValues[key] = previous.latestValues[key];
