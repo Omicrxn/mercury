@@ -242,20 +242,26 @@ const LAYOUT_ATTRIBUTES = [
 	'data-layout-id',
 	'data-layout-scroll',
 	'data-layout-root',
-	'data-layout-crossfade'
+	'data-layout-crossfade',
+	'data-layout-anchor'
 ] as const;
 
 function layoutAttributes(
 	props: Props
 ): Record<(typeof LAYOUT_ATTRIBUTES)[number], string | undefined> {
-	const { layout, layoutId, layoutScroll, layoutRoot, layoutCrossfade } = props;
+	const { layout, layoutId, layoutScroll, layoutRoot, layoutCrossfade, layoutAnchor } = props;
 	return {
 		'data-layout':
 			layout === undefined || layout === false ? undefined : layout === true ? '' : layout,
 		'data-layout-id': layoutId,
 		'data-layout-scroll': layoutScroll ? '' : undefined,
 		'data-layout-root': layoutRoot ? '' : undefined,
-		'data-layout-crossfade': layoutCrossfade === false ? 'false' : undefined
+		'data-layout-crossfade': layoutCrossfade === false ? 'false' : undefined,
+		'data-layout-anchor': layoutAnchor
+			? `${layoutAnchor.x} ${layoutAnchor.y}`
+			: layoutAnchor === false
+				? 'false'
+				: undefined
 	};
 }
 

@@ -285,8 +285,9 @@ class PanGesture implements Feature {
 
 /**
  * Drag and pinch both set `touch-action` so touches move the element rather than
- * the page. Pinch needs every touch (`none`), so it wins; once neither wants it,
- * the element's own value comes back.
+ * the page. Pinch wins: it takes every touch (`none`), unless the element sets its
+ * own `touch-action` (like `pan-y` for a list that still scrolls with one finger).
+ * Once neither wants it, the element's own value comes back.
  */
 const touchActions = new WeakMap<Styled, { original: string; drag?: string; pinch?: string }>();
 
@@ -297,7 +298,7 @@ function setTouchAction(element: Styled, owner: 'drag' | 'pinch', value: string 
 		touchActions.set(element, (state = { original: element.style.touchAction }));
 	}
 	state[owner] = value;
-	const next = state.pinch ?? state.drag;
+	const next = state.pinch !== undefined ? state.original || state.pinch : state.drag;
 	if (next === undefined) {
 		element.style.touchAction = state.original;
 		touchActions.delete(element);
@@ -314,7 +315,8 @@ class DragGesture implements Feature {
 	private removeListeners = () => {};
 	private removeKeyboard = () => {};
 	private releaseMeasureNode?: () => void;
-	private savedStyles?: Record<string, string>;
+	/** The element's own values of what drag overrides, while it does. */
+	private saved?: { styles: Record<string, string>; draggable: string | null };
 	private ownsProjection = false;
 	constructor(private node: MercuryNode) {
 		this.controls = new VisualElementDragControls(node.visualElement);
@@ -325,14 +327,21 @@ class DragGesture implements Feature {
 		this.removeGroupControls = dragControls?.subscribe(this.controls) ?? (() => {});
 	}
 
-	/** What Motion's `drag` prop sets on draggable elements, so touch drags don't scroll or select. */
+	/**
+	 * What Motion's `drag` prop sets on draggable elements, so touch drags don't
+	 * scroll or select, and images and links don't start a native drag.
+	 */
 	private applyStyles() {
 		const { drag, dragListener } = this.node.visualElement.getProps();
 		const element = this.node.element as Styled;
 		const style = element.style as unknown as Record<string, string>;
 		if (drag && dragListener !== false) {
-			this.savedStyles ??= Object.fromEntries(DRAG_STYLES.map((key) => [key, style[key] ?? '']));
+			this.saved ??= {
+				styles: Object.fromEntries(DRAG_STYLES.map((key) => [key, style[key] ?? ''])),
+				draggable: element.getAttribute('draggable')
+			};
 			for (const key of DRAG_STYLES) style[key] = 'none';
+			element.setAttribute('draggable', 'false');
 			setTouchAction(element, 'drag', drag === true ? 'none' : `pan-${drag === 'x' ? 'y' : 'x'}`);
 		} else {
 			this.restoreStyles();
@@ -341,10 +350,13 @@ class DragGesture implements Feature {
 
 	private restoreStyles() {
 		setTouchAction(this.node.element as Styled, 'drag', undefined);
-		if (!this.savedStyles) return;
-		const style = (this.node.element as Styled).style as unknown as Record<string, string>;
-		for (const key of DRAG_STYLES) style[key] = this.savedStyles[key];
-		this.savedStyles = undefined;
+		if (!this.saved) return;
+		const element = this.node.element as Styled;
+		const { styles, draggable } = this.saved;
+		Object.assign(element.style, styles);
+		if (draggable === null) element.removeAttribute('draggable');
+		else element.setAttribute('draggable', draggable);
+		this.saved = undefined;
 	}
 
 	mount() {

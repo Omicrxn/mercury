@@ -31,7 +31,6 @@
 		<button type="button" class={buttonClass} onclick={() => animation?.pause()}>Pause</button>
 		<button type="button" class={buttonClass} onclick={() => animation?.play()}>Play</button>
 		<span class="text-sm" data-testid="status">{status}</span>
-		<span class="text-sm" data-testid="completed">{animation?.completed ? 'completed' : ''}</span>
 	</div>
 
 	<p class="text-sm text-slate-600">With <code>skipAnimations</code>, this one is already there:</p>

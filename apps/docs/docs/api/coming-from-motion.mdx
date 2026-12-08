@@ -43,7 +43,7 @@ Mercury is Motion for Svelte: it runs Motion's own engine — its `VisualElement
 | ----------------------------------------- | -------------------------------------------------------------------- |
 | `layout`, `layoutId`                      | `mercury({ layout, layoutId })` or `layout.props(id?, { type })`, plus a `layout(trigger)` group |
 | `layoutDependency`                        | the trigger of `layout(() => value)`                                 |
-| `layoutScroll`, `layoutRoot`, `layoutCrossfade` | same, on `mercury()`                                           |
+| `layoutScroll`, `layoutRoot`, `layoutCrossfade`, `layoutAnchor` | same, on `mercury()`                             |
 | `onLayoutAnimationStart/Complete`         | same, on `mercury()`                                                 |
 | `<LayoutGroup>`                           | a `layout()` group attached to a container                           |
 | `transition={{ layout: … }}`              | `layout(trigger, { transition })`, per id with `shared`              |
@@ -60,6 +60,8 @@ See [Layout animations](/api/layout-animations).
 | `useScroll()`                             | `scrollValues()`, with the same `scrollXLength` / `scrollYLength`    |
 | `useInView()`                             | `inView()` from `motion`, or `whileInView`                           |
 | `useAnimate()`                            | `animate()` from `motion` — on an element Mercury animates, it shares the same motion values |
+| `useAnimate()`'s scope                    | `scopeMotion(element, setup)` from `motion` in an attachment, returning `() => scope.cancel()` |
+| `<AnimateView>`                            | `animateView()` from `motion`                                        |
 | `useAnimationFrame()`                     | `frame.update(callback, true)` from `motion`                         |
 | `stagger()`, easing functions, `spring()` | import from `motion`                                                 |
 

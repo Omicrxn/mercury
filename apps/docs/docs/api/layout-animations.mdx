@@ -228,6 +228,7 @@ Elements that already have a [`mercury()`](/api/animate) attachment can be marke
 - `layoutScroll` — on a scrollable container, accounts for its scroll offset when measuring the children.
 - `layoutRoot` — on a `position: fixed` container, measures the children relative to it.
 - `layoutCrossfade: false` — shared elements swap without crossfading.
+- `layoutAnchor` — the point of the parent a child's layout is measured from while both animate. The default `{ x: 0, y: 0 }` is the top-left corner; `{ x: 0.5, y: 0.5 }` keeps a child centred in a parent that grows from one side, and `false` animates the child on its own.
 
 The layout animation itself still runs when the group's trigger changes. A layout animation and the element's other animations share its motion values, so a hovered element can move to a new layout while it scales.
 

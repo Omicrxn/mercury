@@ -145,7 +145,7 @@ Set `drag: true` to make an element draggable, or `drag: 'x'` / `'y'` to lock it
 
 <Component path="drag" />
 
-Like Motion, Mercury sets `touch-action` (and disables text selection) on draggable elements, so touch drags don't scroll the page. Dragging works with constraints that move — they're measured when each drag starts and when the window or constraint element resizes.
+Like Motion, Mercury sets `touch-action`, disables text selection and sets `draggable="false"` on draggable elements, so touch drags don't scroll the page and images and links don't start a native drag. Dragging works with constraints that move — they're measured when each drag starts and when the window or constraint element resizes.
 
 Mercury also lets a focused draggable element move with the **arrow keys** (Shift for bigger steps), within its constraints. Set `dragKeyboard: false` to turn it off, or a number to change the 10px step.
 
@@ -195,4 +195,4 @@ Set `pinch: true` to scale, rotate and move an element with two fingers, a track
 
 <Component path="pinch" />
 
-Pinch sets `touch-action: none` on the element so the browser doesn't zoom or scroll the page instead.
+Pinch sets `touch-action: none` on the element so the browser doesn't zoom or scroll the page instead. An element that sets its own `touch-action` keeps it, like `pan-y` for a list that still scrolls with one finger.

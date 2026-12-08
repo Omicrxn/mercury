@@ -193,6 +193,15 @@ function releaseRadius(node: IProjectionNode) {
 	authoredRadius.delete(element);
 }
 
+/** `data-layout-anchor="0.5 0.5"` or `"false"`, Motion's `layoutAnchor`. */
+function readAnchor(element: HTMLElement) {
+	const anchor = element.getAttribute('data-layout-anchor');
+	if (anchor === null) return undefined;
+	if (anchor === 'false') return false;
+	const [x, y] = anchor.split(' ').map(Number);
+	return { x, y };
+}
+
 function readNodeOptions(element: HTMLElement, transition: Transition | undefined) {
 	const layoutAttr = element.getAttribute('data-layout');
 	return {
@@ -203,6 +212,7 @@ function readNodeOptions(element: HTMLElement, transition: Transition | undefine
 		layoutScroll: element.hasAttribute('data-layout-scroll'),
 		layoutRoot: element.hasAttribute('data-layout-root'),
 		crossfade: element.getAttribute('data-layout-crossfade') !== 'false',
+		layoutAnchor: readAnchor(element),
 		transition
 	} as Parameters<IProjectionNode['setOptions']>[0];
 }

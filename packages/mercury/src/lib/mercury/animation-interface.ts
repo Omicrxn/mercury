@@ -39,7 +39,6 @@ export interface MercuryOptions extends Omit<
 	| 'dragConstraints'
 	| 'dragControls'
 	| 'layoutDependency'
-	| 'layoutAnchor'
 	| 'ignoreStrict'
 	| 'fx'
 	| 'data-framer-portal-id'
