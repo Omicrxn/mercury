@@ -33,6 +33,7 @@ Mercury is Motion for Svelte: it runs Motion's own engine — its `VisualElement
 | `<AnimatePresence>`                       | `transition:presence` on each child (or `out:presence`)              |
 | `<AnimatePresence mode="wait">`           | `transition:presence={{ mode: 'wait' }}`                             |
 | `<AnimatePresence custom={…}>`            | `transition:presence={{ custom: … }}`                                |
+| `<AnimatePresence anchorX anchorY>`       | `transition:presence={{ mode: 'popLayout', anchorX: 'right' }}`     |
 | `<AnimatePresence onExitComplete={…}>`    | `transition:presence={{ onExitComplete: … }}`                        |
 | `<AnimatePresence initial={false}>`       | the default for `presence`; `initial: false` on the attachment      |
 | `<AnimatePresence propagate>`             | `presence\|global` on the nested element                             |

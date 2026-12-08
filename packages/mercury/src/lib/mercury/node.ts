@@ -23,7 +23,11 @@ import {
 } from 'motion';
 import type { AnimationInstance, MotionConfigOptions } from './animation-interface.js';
 import { featureDefinitions, type Feature } from './gestures/features.js';
-import { hasPendingWaitExit, runAfterPendingExit } from './presence-coordinator.js';
+import {
+	hasPendingWaitExit,
+	runAfterPendingExit,
+	trackInsertions
+} from './presence-coordinator.js';
 import { prefersReducedMotion } from './utils.js';
 
 /**
@@ -554,6 +558,7 @@ function flush() {
 
 /** Queue props for the element's node. Returns the attachment teardown. */
 export function attachNode(element: Element, props: Props, legacy: LegacyOptions) {
+	trackInsertions();
 	syncLayoutAttributes(element, props);
 	pendingDestroy.delete(element);
 	pending.set(element, { props, legacy });

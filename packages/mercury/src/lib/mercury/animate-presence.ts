@@ -14,13 +14,20 @@ import {
 	hideUntilExitCompletes,
 	type MercuryNode
 } from './node.js';
-import { completeWaitExit, hasPendingWaitExit, registerWaitExit } from './presence-coordinator.js';
+import {
+	completeWaitExit,
+	hasPendingWaitExit,
+	isNewlyInserted,
+	registerWaitExit,
+	trackInsertions
+} from './presence-coordinator.js';
 import { mapTransitionToMotion, prefersReducedMotion } from './utils.js';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 type PresenceDirection = 'in' | 'out' | 'both';
 type PlayDirection = 'in' | 'out';
+type PresenceAnchor = Pick<PresenceAnimation, 'anchorX' | 'anchorY'>;
 
 interface PresenceTransitionConfig {
 	delay?: number;
@@ -207,62 +214,116 @@ const clearPresence = (element: HTMLElement): void => {
 	el[PRESENCE_STATE] = undefined;
 };
 
-/** Per parent: how many children popLayout popped, and its position before the first. */
-const poppedParents = new WeakMap<HTMLElement, { count: number; position: string | undefined }>();
+/**
+ * The element's box before this update: its replacement is already in the page by
+ * now, so siblings added since the last frame are left out.
+ */
+function measureBeforeUpdate(element: HTMLElement) {
+	const added = [...(element.parentElement?.children ?? [])].filter(
+		(sibling): sibling is HTMLElement =>
+			sibling !== element && sibling instanceof HTMLElement && isNewlyInserted(sibling)
+	);
+	const displays = added.map((sibling) => sibling.style.display);
+	for (const sibling of added) sibling.style.display = 'none';
+	const { x, y } = element.getBoundingClientRect();
+	const { offsetTop, offsetLeft, offsetWidth, offsetHeight } = element;
+	added.forEach((sibling, i) => (sibling.style.display = displays[i]));
+	return { x, y, top: offsetTop, left: offsetLeft, width: offsetWidth, height: offsetHeight };
+}
+
+interface Pop {
+	pop: () => void;
+	correct: () => void;
+}
+
+let queuedPops: Pop[] | undefined;
 
 /**
- * Pops the element out of layout flow (mode: 'popLayout') so surrounding elements
- * reflow immediately while it animates out in place.
- *
- * Like Motion's PopChild, the element is pinned at its measured offset and size:
- * leaving the inset `auto` only keeps its place in block layout — in a flex or grid
- * container an absolutely positioned child moves to the container's start. The parent
- * becomes the containing block (`position: relative`) while any child is popped.
+ * Like Motion, every exit in an update is measured before any is popped: popping one
+ * reflows its siblings, so an exit measured after it would be pinned in the wrong place.
+ * The pops run once this update's exits have all measured, still before paint.
  */
-const applyPopLayout = (element: HTMLElement): (() => void) => {
+function queuePop(pop: Pop) {
+	if (!queuedPops) {
+		queuedPops = [];
+		queueMicrotask(() => {
+			const pops = queuedPops!;
+			queuedPops = undefined;
+			for (const { pop } of pops) pop();
+			for (const { correct } of pops) correct();
+		});
+	}
+	queuedPops.push(pop);
+}
+
+/**
+ * Pops the element out of layout flow (mode: 'popLayout') so siblings reflow
+ * immediately while it animates out in place.
+ *
+ * Like Motion's PopChild, it's pinned with `position: absolute` at the size and offset
+ * it had before the update, measured from its offset parent's edges that `anchorX` and
+ * `anchorY` name (`'left'` follows the writing direction).
+ */
+const applyPopLayout = (
+	element: HTMLElement,
+	{ anchorX = 'left', anchorY = 'top' }: PresenceAnchor
+): (() => void) => {
+	const parent = element.offsetParent;
+	if (!(parent instanceof HTMLElement)) return () => {};
 	const style = element.style;
 	const saved = {
 		position: style.position,
 		top: style.top,
+		right: style.right,
+		bottom: style.bottom,
 		left: style.left,
 		width: style.width,
 		height: style.height,
 		boxSizing: style.boxSizing
 	};
 
-	const parent = element.parentElement;
-	if (parent) {
-		const popped = poppedParents.get(parent);
-		if (popped) {
-			popped.count++;
-		} else {
-			const isStatic = getComputedStyle(parent).position === 'static';
-			poppedParents.set(parent, {
-				count: 1,
-				position: isStatic ? parent.style.position : undefined
-			});
-			if (isStatic) parent.style.position = 'relative';
-		}
-	}
-
+	const box = measureBeforeUpdate(element);
 	const computed = getComputedStyle(element);
-	const { offsetTop, offsetLeft, offsetWidth, offsetHeight } = element;
-	style.boxSizing = 'border-box';
-	style.width = `${offsetWidth}px`;
-	style.height = `${offsetHeight}px`;
-	style.top = `${offsetTop - parseFloat(computed.marginTop)}px`;
-	style.left = `${offsetLeft - parseFloat(computed.marginLeft)}px`;
-	style.position = 'absolute';
+	const margin = (side: 'Top' | 'Right' | 'Bottom' | 'Left') =>
+		parseFloat(computed[`margin${side}`]) || 0;
+	const fromLeft = (anchorX === 'left') !== (computed.direction === 'rtl');
+	const fromTop = anchorY === 'top';
+	let x = fromLeft
+		? box.left - margin('Left')
+		: parent.clientWidth - box.left - box.width - margin('Right');
+	let y = fromTop
+		? box.top - margin('Top')
+		: parent.clientHeight - box.top - box.height - margin('Bottom');
+	const place = () => {
+		style[fromLeft ? 'left' : 'right'] = `${x}px`;
+		style[fromTop ? 'top' : 'bottom'] = `${y}px`;
+	};
 
 	let restored = false;
+	queuePop({
+		pop: () => {
+			if (restored) return;
+			style.boxSizing = 'border-box';
+			style.width = `${box.width}px`;
+			style.height = `${box.height}px`;
+			style.position = 'absolute';
+			place();
+		},
+		// Popping can move the offset parent: a centred or bottom-anchored container
+		// shrinks around the children left (Motion #2348). Move it back to where it was.
+		correct: () => {
+			if (restored) return;
+			const now = element.getBoundingClientRect();
+			const bounds = parent.getBoundingClientRect();
+			x += ((box.x - now.x) / (bounds.width / parent.offsetWidth || 1)) * (fromLeft ? 1 : -1);
+			y += ((box.y - now.y) / (bounds.height / parent.offsetHeight || 1)) * (fromTop ? 1 : -1);
+			place();
+		}
+	});
+
 	return () => {
-		if (restored) return;
 		restored = true;
 		Object.assign(style, saved);
-		const popped = parent && poppedParents.get(parent);
-		if (!popped || --popped.count > 0) return;
-		poppedParents.delete(parent);
-		if (popped.position !== undefined) parent.style.position = popped.position;
 	};
 };
 
@@ -384,6 +445,7 @@ export const presence = (
 	params: PresenceAnimation | undefined,
 	options: { direction: PresenceDirection }
 ): PresenceResult => {
+	trackInsertions();
 	const el = element as WithPresence;
 	const wasAnimating = el[PRESENCE_STATE] !== undefined;
 	clearPresence(element);
@@ -395,8 +457,11 @@ export const presence = (
 		exit,
 		custom,
 		onExitComplete,
+		anchorX,
+		anchorY,
 		...flat
 	} = (params ?? {}) as PresenceAnimation;
+	const anchor = { anchorX, anchorY };
 	const structured = initial !== undefined || exit !== undefined;
 	const enterSpec = resolveSpec(structured ? initial : flat, transition);
 	const exitSpec = resolveSpec(structured ? exit : flat, transition);
@@ -534,7 +599,7 @@ export const presence = (
 
 	const runExit = (spec: ResolvedSpec): PresenceTransitionConfig => {
 		let finished = false;
-		const restore = mode === 'popLayout' ? applyPopLayout(element) : undefined;
+		const restore = mode === 'popLayout' ? applyPopLayout(element, anchor) : undefined;
 		const finishOnce = () => {
 			if (finished) return;
 			finished = true;
@@ -582,7 +647,7 @@ export const presence = (
 	const runNodeExit = (node: MercuryNode): PresenceTransitionConfig => {
 		const state: NodeExitState = {
 			node,
-			restore: mode === 'popLayout' ? applyPopLayout(element) : undefined
+			restore: mode === 'popLayout' ? applyPopLayout(element, anchor) : undefined
 		};
 		el[NODE_EXIT] = state;
 		makeInert(element);

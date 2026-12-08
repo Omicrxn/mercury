@@ -155,6 +155,13 @@ export type PresenceAnimation = TargetAndTransition & {
 	transition?: Transition;
 	mode?: PresenceMode;
 	/**
+	 * With `mode: 'popLayout'`, the edges of its offset parent the exiting element is
+	 * pinned from, like `<AnimatePresence anchorX anchorY>`. `'left'` follows the
+	 * writing direction.
+	 */
+	anchorX?: 'left' | 'right';
+	anchorY?: 'top' | 'bottom';
+	/**
 	 * The hidden state the element enters from (motion's `initial`). On enter it
 	 * animates from these values to its settled CSS styles. Array values are
 	 * treated as full keyframes.

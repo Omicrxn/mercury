@@ -52,3 +52,29 @@ export const runAfterPendingExit = (element: Element, fn: () => void): void => {
 		getScopeState(getPresenceScope(element)).listeners.add(fn);
 	}, 0);
 };
+
+/**
+ * Elements added to the page since the last frame. Svelte inserts an element's
+ * replacement before its exit starts, so `popLayout` leaves these out when it measures
+ * where the exiting element sat: Motion's PopChild measures before React commits.
+ */
+const inserted = new Set<Node>();
+let observer: MutationObserver | undefined;
+
+function collect(records: MutationRecord[]) {
+	if (inserted.size === 0) requestAnimationFrame(() => inserted.clear());
+	for (const record of records) record.addedNodes.forEach((node) => inserted.add(node));
+}
+
+/** Start recording insertions. Called as soon as Mercury is used, before any exit. */
+export function trackInsertions() {
+	if (observer || typeof MutationObserver === 'undefined') return;
+	observer = new MutationObserver(collect);
+	observer.observe(document, { childList: true, subtree: true });
+}
+
+/** Whether the node was added to the page since the last frame. */
+export function isNewlyInserted(node: Node): boolean {
+	if (observer) collect(observer.takeRecords());
+	return inserted.has(node);
+}

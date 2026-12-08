@@ -139,6 +139,7 @@ For simple cases, skip `initial`/`exit` and pass the hidden state directly. Ente
 These go on `presence` with either style:
 
 - **`mode`** — `'sync' | 'wait' | 'popLayout'`, matching `<AnimatePresence mode>`.
+- **`anchorX`** / **`anchorY`** — with `popLayout`, the edges an exiting element is pinned from: `'left' | 'right'` (default `'left'`, which follows the writing direction) and `'top' | 'bottom'` (default `'top'`). Matches `<AnimatePresence anchorX anchorY>`.
 - **`custom`** — data for the exit's dynamic variants (see above).
 - **`onExitComplete`** — called once the exit has finished, right before the element is removed.
 
@@ -181,7 +182,7 @@ Quoting [Motion's documentation](https://motion.dev/docs/react-animate-presence#
 
 - **`mode: 'sync'`** (default) — entering and exiting elements animate at the same time.
 - **`mode: 'wait'`** — the entering element stays out of the page (`display: none`) until the exiting one has animated out and been removed, then animates in. Mercury coordinates this for `presence` and `mercury()` enters under the same parent element.
-- **`mode: 'popLayout'`** — the exiting element is pinned where it is with `position: absolute` at its measured size and offset, so siblings reflow immediately while it animates out. Its parent becomes `position: relative` while any child is popped, if it was `static`.
+- **`mode: 'popLayout'`** — the exiting element is pinned where it is with `position: absolute` at its measured size and offset, so siblings reflow immediately while it animates out. Like Motion, it's measured before the update and placed against its offset parent, and Mercury moves it back if its container shrinks around the children left. Give that container `position: relative` to keep the popped element clipped and stacked with it.
 
 ## Interruptions
 
