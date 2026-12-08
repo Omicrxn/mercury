@@ -62,25 +62,21 @@
 	</svg>
 {/snippet}
 
+<!--
+	A port of https://examples.motion.dev/react/animate-presence-modes. Its `ease` values
+	sit inside the targets, where Motion animates them as values instead of easing with
+	them. The original runs on the default curve, so this port leaves them out.
+-->
 {#snippet presenceCircle(mode: PresenceMode, icon: Snippet)}
 	<div
 		class={['circle', { active: state }]}
+		transition:presence={{ mode }}
 		{@attach mercury({
+			initial: { opacity: 0, scale: 0.6 },
 			animate: { opacity: 1, scale: 1 },
-			transition: {
-				duration: 0.25,
-				ease: [0.19, 1, 0.22, 1]
-			}
+			exit: { opacity: 0, scale: 0.8 },
+			transition: { duration: 0.3 }
 		})}
-		out:presence={{
-			opacity: 0,
-			scale: 0.95,
-			mode,
-			transition: {
-				duration: 0.18,
-				ease: [0.19, 1, 0.22, 1]
-			}
-		}}
 	>
 		{@render icon()}
 	</div>
@@ -108,10 +104,7 @@
 		type="button"
 		class="switch-button"
 		onclick={() => (state = !state)}
-		{@attach mercury({
-			whileHover: { scale: 1.02, transition: { duration: 0.15, ease: [0.25, 0.46, 0.45, 0.94] } },
-			whileTap: { scale: 0.97, transition: { duration: 0.15, ease: [0.25, 0.46, 0.45, 0.94] } }
-		})}
+		{@attach mercury({ whileTap: { scale: 0.95 } })}
 	>
 		Switch
 	</button>
@@ -127,7 +120,7 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 40px;
-		padding: 24px;
+		padding: 64px;
 		color: var(--white);
 		background-color: #18181b;
 		border-radius: 12px;
@@ -135,8 +128,7 @@
 
 	.modes-container {
 		display: flex;
-		gap: 24px;
-		flex-wrap: wrap;
+		gap: 60px;
 		justify-content: center;
 		align-items: center;
 		width: 100%;
@@ -154,6 +146,7 @@
 		height: 80px;
 		position: relative;
 		display: flex;
+		flex-direction: column;
 		align-items: center;
 		justify-content: center;
 	}
@@ -190,8 +183,7 @@
 		justify-content: center;
 		box-sizing: border-box;
 		flex-shrink: 0;
-		opacity: 0;
-		transform: scale(0.95);
+		will-change: transform;
 		background-color: transparent;
 		color: var(--white);
 		border: 2px solid var(--white);
