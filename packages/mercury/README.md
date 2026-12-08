@@ -29,7 +29,7 @@
 - **Presence animations:** enter and exit with `transition:presence`, including `mode` (`sync`, `wait`, `popLayout`), `anchorX`, `anchorY`, `custom` and `onExitComplete`.
 - **Layout animations:** Motion's layout engine animates size and position changes, and shared `layoutId` elements morph into each other.
 - **Motion values:** render motion values with `style`, and get scroll-linked values from `scrollValues()`.
-- **Reduced motion:** respected everywhere, and configurable with `motionConfig`.
+- **Reduced motion:** follows the user's `prefers-reduced-motion` setting. `motionConfig` can override it for `mercury()` elements.
 
 ## Requirements
 

@@ -23,7 +23,9 @@ Mercury should feel like Svelte. It builds on Svelte's reactivity, attachments a
 ## Documentation
 
 - [Docs](https://mercury.uialchemy.com/docs)
+- [Getting Started](https://mercury.uialchemy.com/docs/getting-started)
 - [Coming from Motion](https://mercury.uialchemy.com/docs/api/coming-from-motion)
+- [Motion functions](https://mercury.uialchemy.com/docs/api/motion-functions)
 - [Examples](https://mercury.uialchemy.com/docs/examples)
 
 ## Installation
