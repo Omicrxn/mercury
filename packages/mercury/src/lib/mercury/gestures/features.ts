@@ -12,15 +12,14 @@ import {
 	inView,
 	isElementKeyboardAccessible,
 	press,
-	type EventInfo,
 	type PanInfo,
 	type PinchInfo,
-	type PinchProps,
-	type Point
+	type PinchProps
 } from 'motion';
 import { ensureProjectionNode, releaseProjectionNode } from '../layout-engine.js';
 import type { MercuryNode } from '../node.js';
-import { isRefObject } from './events.js';
+import type { DragControls } from './drag/drag-controls.js';
+import { addKeyboardDrag } from './drag/keyboard.js';
 
 // Mercury's take on Motion's gesture features (framer-motion, MIT, Copyright (c)
 // 2018 Framer B.V.): each one listens on the element with Motion's gesture
@@ -309,36 +308,21 @@ function setTouchAction(element: Styled, owner: 'drag' | 'pinch', value: string 
 
 const DRAG_STYLES = ['userSelect', 'webkitUserSelect', 'webkitTouchCallout'] as const;
 
-const ARROW_KEYS: Record<string, Point> = {
-	ArrowLeft: { x: -1, y: 0 },
-	ArrowRight: { x: 1, y: 0 },
-	ArrowUp: { x: 0, y: -1 },
-	ArrowDown: { x: 0, y: 1 }
-};
-
-type Range = { min: number; max: number };
-
 class DragGesture implements Feature {
 	private controls: VisualElementDragControls;
 	private removeGroupControls = () => {};
 	private removeListeners = () => {};
-	private removeKeyListener = () => {};
+	private removeKeyboard = () => {};
 	private releaseMeasureNode?: () => void;
-	private dragControls: unknown;
-	private prevDrag: unknown;
 	private savedStyles?: Record<string, string>;
 	private ownsProjection = false;
 	constructor(private node: MercuryNode) {
 		this.controls = new VisualElementDragControls(node.visualElement);
 	}
 
-	private subscribeControls() {
-		const { dragControls } = this.node.visualElement.getProps();
-		if (dragControls === this.dragControls) return;
+	private subscribeControls(dragControls?: DragControls) {
 		this.removeGroupControls();
-		this.removeGroupControls = () => {};
-		this.dragControls = dragControls;
-		if (dragControls) this.removeGroupControls = dragControls.subscribe(this.controls);
+		this.removeGroupControls = dragControls?.subscribe(this.controls) ?? (() => {});
 	}
 
 	/** What Motion's `drag` prop sets on draggable elements, so touch drags don't scroll or select. */
@@ -363,68 +347,6 @@ class DragGesture implements Feature {
 		this.savedStyles = undefined;
 	}
 
-	/** The motion value drag writes to on an axis: `_dragX`/`_dragY`, or the element's `x`/`y`. */
-	private axisValue(axis: 'x' | 'y', props: Props) {
-		const external = props[`_drag${axis.toUpperCase()}`];
-		return external ?? this.node.visualElement.getValue(axis, props.initial?.[axis] ?? 0);
-	}
-
-	/**
-	 * Where arrow keys can move the element, from its live box: measuring the
-	 * layout again would include the drag offset it already has.
-	 */
-	private keyboardRange(axis: 'x' | 'y', props: Props, offset: number): Range | undefined {
-		const { dragConstraints } = props;
-		if (!dragConstraints || typeof dragConstraints === 'function') return undefined;
-		const area = isRefObject(dragConstraints)
-			? dragConstraints.current
-			: dragConstraints instanceof Element
-				? dragConstraints
-				: undefined;
-		const [start, end] = axis === 'x' ? (['left', 'right'] as const) : (['top', 'bottom'] as const);
-		if (area) {
-			const box = this.node.element.getBoundingClientRect();
-			const bounds = area.getBoundingClientRect();
-			// Headless drag (`_dragX`) doesn't move the element itself.
-			const moved = props[`_drag${axis.toUpperCase()}`] ? 0 : offset;
-			return { min: bounds[start] - box[start] + moved, max: bounds[end] - box[end] + moved };
-		}
-		return { min: dragConstraints[start] ?? -Infinity, max: dragConstraints[end] ?? Infinity };
-	}
-
-	/**
-	 * Mercury addition: a focused draggable element moves with the arrow keys
-	 * (Shift for bigger steps), within its constraints, so drag isn't pointer-only.
-	 */
-	private onKeyDown(event: KeyboardEvent) {
-		const props = this.node.visualElement.getProps();
-		const { drag, dragKeyboard = true } = props;
-		const direction = ARROW_KEYS[event.key];
-		if (
-			!drag ||
-			dragKeyboard === false ||
-			!direction ||
-			event.target !== this.node.element ||
-			this.controls.isDragging
-		) {
-			return;
-		}
-		event.preventDefault();
-		const step = (typeof dragKeyboard === 'number' ? dragKeyboard : 10) * (event.shiftKey ? 5 : 1);
-
-		for (const axis of ['x', 'y'] as const) {
-			if (!direction[axis] || (drag !== true && drag !== axis)) continue;
-			const value = this.axisValue(axis, props);
-			const offset = parseFloat(value.get()) || 0;
-			let next = offset + direction[axis] * step;
-			const range = this.keyboardRange(axis, props, offset);
-			if (range)
-				next = Math.max(Math.min(next, Math.max(range.max, offset)), Math.min(range.min, offset));
-			value.stop();
-			value.set(next);
-		}
-	}
-
 	mount() {
 		const { element, visualElement } = this.node;
 		// Drag measures its constraints and layout through a projection node: the
@@ -436,31 +358,26 @@ class DragGesture implements Feature {
 			node.setOptions({ alwaysMeasureLayout: true });
 			this.releaseMeasureNode = release;
 		}
-		this.subscribeControls();
+		this.subscribeControls(visualElement.getProps().dragControls);
 		this.removeListeners = this.controls.addListeners() || (() => {});
-		this.removeKeyListener = addDomEvent(
-			element,
-			'keydown',
-			((event: KeyboardEvent) => this.onKeyDown(event)) as EventListener,
-			{ passive: false }
-		);
+		this.removeKeyboard = addKeyboardDrag(this.node, this.controls);
 		this.applyStyles();
-		this.prevDrag = visualElement.getProps().drag;
 	}
 
 	update() {
-		this.subscribeControls();
-		this.applyStyles();
+		const { visualElement } = this.node;
+		const { dragControls, drag } = visualElement.getProps();
+		const prev = visualElement.prevProps ?? {};
+		if (dragControls !== prev.dragControls) this.subscribeControls(dragControls);
 		// Drag turned off mid-gesture (e.g. from `onDrag`) ends it as if released.
-		const { drag } = this.node.visualElement.getProps();
-		if (this.prevDrag && !drag) this.controls.stop(undefined, undefined, this.prevDrag as never);
-		this.prevDrag = drag;
+		if (prev.drag && !drag) this.controls.stop(undefined, undefined, prev.drag);
+		this.applyStyles();
 	}
 
 	unmount() {
 		this.removeGroupControls();
 		this.removeListeners();
-		this.removeKeyListener();
+		this.removeKeyboard();
 		if (!this.controls.isDragging) this.controls.endPanSession();
 		this.restoreStyles();
 		this.releaseMeasureNode?.();
@@ -553,5 +470,3 @@ export const featureDefinitions: Record<string, FeatureDefinition> = {
 		create: (node) => new PinchGesture(node)
 	}
 };
-
-export type { EventInfo };

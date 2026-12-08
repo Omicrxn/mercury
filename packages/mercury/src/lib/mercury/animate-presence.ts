@@ -285,10 +285,6 @@ const finishOutWait = (element: HTMLElement): void => {
 };
 
 /**
- * A finished exit lets a waiting enter start. The exiting element is hidden first: Svelte
- * may only remove it a frame later, and the entering element must not share the page with it.
- */
-/**
  * Like AnimatePresence, an exiting element is `inert`: focus and clicks can't land on
  * something that's leaving. A reversed exit gives it back.
  */
@@ -306,6 +302,10 @@ function releaseInert(element: HTMLElement) {
 	el[WAS_INERT] = undefined;
 }
 
+/**
+ * A finished exit lets a waiting enter start. The exiting element is hidden first: Svelte
+ * may only remove it a frame later, and the entering element must not share the page with it.
+ */
 function completeExit(element: HTMLElement, mode: PresenceMode) {
 	if (mode === 'wait' && (element as WithPresence)[WAIT_REGISTERED]) element.style.display = 'none';
 	finishOutWait(element);

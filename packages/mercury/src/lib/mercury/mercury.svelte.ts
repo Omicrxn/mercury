@@ -1,5 +1,5 @@
 import type { MercuryOptions } from './animation-interface.js';
-import { toRef } from './gestures/events.js';
+import { toRef } from './utils.js';
 import { attachNode, type LegacyOptions } from './node.js';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
