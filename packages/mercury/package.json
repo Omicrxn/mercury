@@ -1,6 +1,6 @@
 {
 	"name": "@omicrxn/mercury",
-	"version": "0.7.0",
+	"version": "1.0.0",
 	"description": "Mercury brings Motion to Svelte: Motion's animation props, variants, gestures, drag, pinch, exit and layout animations as Svelte attachments and transitions.",
 	"license": "MIT",
 	"keywords": [
@@ -55,7 +55,7 @@
 	},
 	"peerDependencies": {
 		"motion": "^15.0.1",
-		"svelte": "^5.0.0"
+		"svelte": "^5.29.0"
 	},
 	"devDependencies": {
 		"@lucide/svelte": "^1.17.0",

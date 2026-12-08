@@ -33,7 +33,7 @@
 
 ## Requirements
 
-- Svelte 5
+- Svelte 5.29 or later
 - Motion 15 (peer dependency)
 
 ## Installation

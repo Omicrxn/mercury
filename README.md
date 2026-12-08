@@ -36,7 +36,7 @@ pnpm add @omicrxn/mercury motion
 yarn add @omicrxn/mercury motion
 ```
 
-Mercury needs Svelte 5 and Motion 15.
+Mercury needs Svelte 5.29 or later and Motion 15.
 
 ## Usage
 
