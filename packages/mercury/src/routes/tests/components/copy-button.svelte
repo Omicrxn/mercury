@@ -10,7 +10,10 @@
 	};
 </script>
 
-<button onclick={copy} class="border rounded-md size-16 flex justify-center items-center relative overflow-hidden">
+<button
+	onclick={copy}
+	class="border rounded-md size-16 flex justify-center items-center relative overflow-hidden"
+>
 	{#if copied}
 		<span
 			class="opacity-0 absolute inset-0 flex justify-center items-center"

@@ -17,8 +17,7 @@
 			.map((group) => ({
 				...group,
 				items: group.items.filter(
-					(test) =>
-						test.name.toLowerCase().includes(term) || test.slug.toLowerCase().includes(term)
+					(test) => test.name.toLowerCase().includes(term) || test.slug.toLowerCase().includes(term)
 				)
 			}))
 			.filter((group) => group.items.length > 0);
@@ -65,9 +64,7 @@
 			<nav class="flex-1 overflow-y-auto px-2 pb-4">
 				{#each filteredGroups as group (group.category.id)}
 					<section class="mb-4">
-						<h2
-							class="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-gray-400"
-						>
+						<h2 class="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-gray-400">
 							{group.category.label}
 						</h2>
 						<ul class="flex flex-col gap-0.5">

@@ -19,7 +19,10 @@
 
 	const menuTransition = $derived({ type: 'spring' as const, ...menuSpring });
 
-	const layoutGroup = layout(() => isOpen, () => ({ transition: menuTransition }));
+	const layoutGroup = layout(
+		() => isOpen,
+		() => ({ transition: menuTransition })
+	);
 
 	// Motion clears inline styles when a spring finishes; lock final values so CSS
 	// doesn't snap back to hidden.

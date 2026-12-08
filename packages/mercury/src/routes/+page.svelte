@@ -6,8 +6,8 @@
 	<header class="mb-10">
 		<h1 class="text-3xl font-bold tracking-tight">Mercury Playground</h1>
 		<p class="mt-2 max-w-2xl text-gray-500">
-			A living catalogue of {tests.length} animation tests. Pick one from the sidebar to run it in
-			isolation, or browse by category below.
+			A living catalogue of {tests.length} animation tests. Pick one from the sidebar to run it in isolation,
+			or browse by category below.
 		</p>
 	</header>
 

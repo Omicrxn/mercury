@@ -4,5 +4,5 @@ import { defineConfig } from 'vite';
 import oxlintPlugin from 'vite-plugin-oxlint';
 
 export default defineConfig({
-	plugins: [tailwindcss(), oxlintPlugin(), sveltekit()],
+	plugins: [tailwindcss(), oxlintPlugin(), sveltekit()]
 });

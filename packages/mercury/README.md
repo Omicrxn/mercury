@@ -12,14 +12,14 @@
 
 ## Mental model
 
-| motion/react | Mercury |
-| --- | --- |
-| `<motion.div initial animate exit whileHover drag …>` | `<div {@attach mercury({ initial, animate, exit, whileHover, drag, … })}>` |
-| `<AnimatePresence>` | `transition:presence` on the element |
-| `layout` / `layoutId` | `mercury({ layout, layoutId })` or `layout.props(id?)`, in a `layout(trigger)` group |
-| `<MotionConfig>` | `{@attach motionConfig({ … })}` |
-| `useScroll()` | `scrollValues()` |
-| `useDragControls()` | `createDragControls()` |
+| motion/react                                          | Mercury                                                                              |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `<motion.div initial animate exit whileHover drag …>` | `<div {@attach mercury({ initial, animate, exit, whileHover, drag, … })}>`           |
+| `<AnimatePresence>`                                   | `transition:presence` on the element                                                 |
+| `layout` / `layoutId`                                 | `mercury({ layout, layoutId })` or `layout.props(id?)`, in a `layout(trigger)` group |
+| `<MotionConfig>`                                      | `{@attach motionConfig({ … })}`                                                      |
+| `useScroll()`                                         | `scrollValues()`                                                                     |
+| `useDragControls()`                                   | `createDragControls()`                                                               |
 
 ## Features
 
@@ -122,21 +122,23 @@ You can also skip the attachment. Then the element animates from `initial` to it
 
 ```svelte
 <div bind:this={container}>
-	<div {@attach mercury({ drag: true, dragConstraints: container, whileDrag: { scale: 1.1 } })}></div>
+	<div
+		{@attach mercury({ drag: true, dragConstraints: container, whileDrag: { scale: 1.1 } })}
+	></div>
 </div>
 ```
 
 ## API
 
-| Export | Description |
-| --- | --- |
-| `mercury` | Attachment taking Motion's component props |
-| `presence` | Svelte transition that works like Motion's `AnimatePresence`, for one element |
-| `layout` | Layout animations: `layout(trigger, options)`, `layout.props(id?, options?)`, `layout.animate(update, options)` |
-| `motionConfig` | Attachment that works like Motion's `MotionConfig`, for the elements inside |
-| `scrollValues` | Scroll position and progress as motion values, like Motion's `useScroll()` |
-| `createDragControls` | Start a drag from another element, like Motion's `useDragControls()` |
-| `GooeyEffect` | SVG "gooey" filter component |
+| Export               | Description                                                                                                     |
+| -------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `mercury`            | Attachment taking Motion's component props                                                                      |
+| `presence`           | Svelte transition that works like Motion's `AnimatePresence`, for one element                                   |
+| `layout`             | Layout animations: `layout(trigger, options)`, `layout.props(id?, options?)`, `layout.animate(update, options)` |
+| `motionConfig`       | Attachment that works like Motion's `MotionConfig`, for the elements inside                                     |
+| `scrollValues`       | Scroll position and progress as motion values, like Motion's `useScroll()`                                      |
+| `createDragControls` | Start a drag from another element, like Motion's `useDragControls()`                                            |
+| `GooeyEffect`        | SVG "gooey" filter component                                                                                    |
 
 Import everything else from `motion`: `animate()` and timeline sequences, motion values, effects, `stagger`, easing functions and utilities. They work on the same elements Mercury animates. See [Motion functions](https://mercury.uialchemy.com/docs/api/motion-functions).
 
