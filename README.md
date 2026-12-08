@@ -1,31 +1,24 @@
 # Mercury
 
-Mercury is an animation library designed specifically for Svelte 5, created to bring powerful, expressive motion into modern Svelte applications—without adding unnecessary complexity or breaking away from Svelte's core principles.
+Mercury is an animation library for Svelte 5. It brings [Motion](https://motion.dev/) to Svelte in a way that fits how Svelte works.
 
-Many existing animation solutions for Svelte either offer limited functionality, are deprecated, or introduce awkward abstractions. Libraries like Framer Motion set a high bar for motion design in React, but adapting those patterns to Svelte often results in unexpected behavior and bloated code.
+Motion sets a high bar for animation in React. Porting its patterns to Svelte often leads to wrapper components, odd edge cases and extra code. Mercury avoids that by running Motion's own engine behind Svelte attachments and transitions.
 
-Mercury was built to solve this gap.
+## What it does
 
-## Purpose
-
-Mercury aims to bring layout-aware, fine-grained animations to Svelte in a way that feels native. It focuses on:
-
-- **Attachment-based control** – Animations are declared using Svelte attachments, allowing direct manipulation of DOM elements without extra components or wrappers.
-- **Shared layout transitions** – Mercury enables elements to animate seamlessly across layouts using `layoutId`s, making complex interactions feel effortless.
-- **Presence animations** – Full support for presence animations brings component mount/unmount animations similar to what Framer Motion offers, but in a Svelte-native way.
-- **Minimal friction** – The API is designed to be declarative, composable, and minimal. It scales from simple transitions to advanced UI flows without boilerplate.
-- **Powered by Motion** – Mercury runs [Motion](https://motion.dev/)'s own engine and takes Motion's props — `initial`, `animate`, `exit`, variants, `while*` gestures, drag, pinch, layout — so Motion's documentation applies. You can use Motion's utilities, motion values, and [easing functions](https://motion.dev/docs/easing-functions) seamlessly alongside Mercury.
+- **Attachments, not components.** You add animations to an element with `{@attach mercury({ ... })}`. There's no `<motion.div>` to wrap your markup in.
+- **Motion's props.** `initial`, `animate`, `exit`, variants, `while*` gestures, drag, pinch and layout work as Motion documents them, so Motion's docs apply.
+- **Enter and exit animations.** `transition:presence` plays an element's exit before Svelte removes it, like Motion's `AnimatePresence`.
+- **Layout animations.** Elements animate to a new size and position, and elements that share a `layoutId` morph into each other.
+- **The rest of Motion.** Import `animate()`, timeline sequences, motion values, effects, [easing functions](https://motion.dev/docs/easing-functions) and utilities from `motion`. They work on the same elements Mercury animates.
 
 ## Philosophy
 
-The core philosophy behind Mercury is to enable expressive animation without compromising the clarity or structure of Svelte code. It builds upon Svelte's strengths rather than abstracting them away, offering a motion system that is:
+Mercury should feel like Svelte. It builds on Svelte's reactivity, attachments and transitions instead of copying patterns from other frameworks. The goals are:
 
-- **Predictable** – Built on motion values, transitions, and layout projections that behave consistently.
-- **Flexible** – Easily integrated into existing components and layouts.
-- **Performant** – Lightweight and optimized for UI responsiveness.
-- **Made the Svelte Way** – Mercury is built with Svelte's philosophy at its core. Instead of mimicking patterns from other frameworks, it embraces Svelte's strengths—reactivity, attachments, and transitions—without forcing external abstractions or workarounds that don't apply in the Svelte ecosystem.
-
-Mercury makes advanced animations accessible to Svelte developers—without introducing unnecessary overhead or breaking the mental model of how Svelte works.
+- **Predictable.** Animations run on Motion's motion values, transitions and layout projection, so they behave the same way Motion's do.
+- **Easy to adopt.** You can add it to existing components and layouts without restructuring them.
+- **Fast.** It adds little on top of Motion and keeps the UI responsive.
 
 ## Documentation
 
@@ -42,6 +35,8 @@ pnpm add @omicrxn/mercury motion
 # or
 yarn add @omicrxn/mercury motion
 ```
+
+Mercury needs Svelte 5 and Motion 15.
 
 ## Usage
 
@@ -63,7 +58,7 @@ yarn add @omicrxn/mercury motion
 
 ## Acknowledgments
 
-Mercury is built on the shoulders of giants. Special thanks to the creators and maintainers of [Svelte](https://svelte.dev/) and [Motion](https://motion.dev/), and to [@Char2sGu](https://github.com/Char2sGu) for helping integrate layout projections into the library.
+Thanks to the creators and maintainers of [Svelte](https://svelte.dev/) and [Motion](https://motion.dev/), and to [@Char2sGu](https://github.com/Char2sGu) for helping bring layout projection into the library.
 
 ## License
 

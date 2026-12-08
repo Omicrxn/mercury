@@ -36,14 +36,14 @@ const features = [
   {
     title: "Gestures",
     description:
-      "whileHover, whileTap, whileFocus, whileInView, pan, and Motion's full drag — constraints, elasticity, momentum and drag controls.",
+      "whileHover, whileTap, whileFocus, whileInView, pan, pinch, and Motion's drag with constraints, elasticity, momentum and drag controls.",
     href: "/docs/api/gestures",
     example: "drag-controls",
   },
   {
     title: "Presence",
     description:
-      "Exit animations on Svelte transitions — exit variants, custom, and sync, wait or popLayout modes. No wrapper component.",
+      "Exit animations on Svelte transitions, with exit variants, custom, and sync, wait or popLayout modes. No wrapper component.",
     href: "/docs/api/presence",
     example: "slideshow",
   },
@@ -118,7 +118,7 @@ const snippet = `<script>
   structuredDataEnabled={config.structuredData}
   transparentHeader
   page={{
-    title: "Mercury — Motion-powered animations for Svelte",
+    title: "Mercury | Motion-powered animations for Svelte",
     description: config.description,
     route: "/",
   }}
@@ -132,7 +132,7 @@ const snippet = `<script>
       </a>
 
       <p class="reveal max-w-xl text-balance text-lg font-light text-white/80 sm:text-xl" style="--delay: 1.9s">
-        Motion-powered animations for Svelte. Attachments, presence, and layout — made the Svelte way.
+        Motion-powered animations for Svelte. Attachments, presence, and layout, made the Svelte way.
       </p>
 
       <div class="reveal" style="--delay: 2.2s">
@@ -149,12 +149,12 @@ const snippet = `<script>
     <div class="mb-12 max-w-2xl">
       <p class="mb-3 text-xs uppercase tracking-[0.3em] text-muted-foreground">Built on Motion</p>
       <h2 class="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-        Every Motion feature, none of the wrappers.
+        Motion's features, none of the wrappers.
       </h2>
       <p class="mt-4 text-muted-foreground">
-        Mercury runs Motion's own engine — its animation state, variants, gestures, drag and layout
-        projection — and puts it on your elements through Svelte attachments and transitions. Motion's
-        props keep their names, so you already know the API. Every demo below is live: try them.
+        Mercury runs Motion's own engine for animation state, variants, gestures, drag and layout
+        projection. It puts that engine on your elements through Svelte attachments and transitions.
+        Motion's props keep their names, so you already know the API. Every demo below is live.
       </p>
     </div>
 

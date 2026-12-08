@@ -1,0 +1,225 @@
+---
+title: Motion functions
+description: Use Motion's timelines, effects, utilities, easings and observers on the same elements that mercury() animates.
+---
+
+## Overview
+
+Mercury replaces Motion's React components. Motion's functions don't depend on React, so you import them from `motion` and use them as Motion's docs show. They work on the same elements that `mercury()` animates. Motion keeps one node per element, so `animate()`, the effects and `mercury()` all read and write the same values.
+
+## Timeline sequences
+
+Pass `animate()` an array of segments to play a [timeline sequence](https://motion.dev/docs/animate#timeline-sequences). Each segment is an element, its keyframes and its options:
+
+```svelte
+<script lang="ts">
+	import { mercury } from '@omicrxn/mercury';
+	import { animate } from 'motion';
+
+	let a: HTMLElement;
+	let b: HTMLElement;
+
+	function play() {
+		animate([
+			[a, { x: 100 }, { duration: 0.2 }],
+			[b, { x: 100 }, { duration: 0.2, at: '<' }],
+			[a, { opacity: 0.5 }, { duration: 0.1 }]
+		]);
+	}
+</script>
+
+<div bind:this={a} {@attach mercury({ whileHover: { scale: 1.1 } })}></div>
+<div bind:this={b} {@attach mercury({ whileHover: { scale: 1.1 } })}></div>
+<button onclick={play}>Play</button>
+```
+
+A segment starts when the previous one ends. `at` changes that. `'<'` starts it with the previous segment, a number starts it at that many seconds, and `'+0.5'` or `'-0.2'` starts it that long after or before the previous segment ends.
+
+## Effects
+
+An effect writes motion values to an element or object as they change. Each effect returns a function that stops it, so it fits in an attachment:
+
+```svelte
+<script lang="ts">
+	import { mercury } from '@omicrxn/mercury';
+	import { attrEffect, motionValue, styleEffect, svgEffect } from 'motion';
+
+	const opacity = motionValue(0.3);
+	const width = motionValue(42);
+	const pathLength = motionValue(0.5);
+</script>
+
+<div
+	{@attach mercury({ animate: { scale: 1.5 } })}
+	{@attach (element) => styleEffect(element, { opacity })}
+></div>
+
+<svg viewBox="0 0 100 100">
+	<rect height="10" {@attach (element: SVGRectElement) => attrEffect(element, { width })} />
+	<path
+		d="M 10 50 L 90 50"
+		stroke="black"
+		{@attach (element: SVGPathElement) => svgEffect(element, { pathLength })}
+	/>
+</svg>
+```
+
+- [`styleEffect`](https://motion.dev/docs/style-effect) writes styles. It works next to `mercury()` on the same element, and both apply. On an element that already has `mercury()`, you can also pass the motion values as `mercury({ style })`.
+- [`attrEffect`](https://motion.dev/docs/attr-effect) writes attributes.
+- [`svgEffect`](https://motion.dev/docs/svg-effect) writes SVG attributes and styles, and handles `pathLength`.
+- [`propEffect`](https://motion.dev/docs/prop-effect) writes properties of any object:
+
+```ts
+import { motionValue, propEffect } from 'motion';
+
+const target = { progress: 0 };
+const progress = motionValue(7);
+const stop = propEffect(target, { progress }); // target.progress is now 7
+```
+
+## Arc paths
+
+[`arc()`](https://motion.dev/docs/arc) moves an element along a curve instead of a straight line. Set it as `transition.path`:
+
+```svelte
+<script lang="ts">
+	import { mercury } from '@omicrxn/mercury';
+	import { arc } from 'motion';
+
+	let moved = $state(false);
+</script>
+
+<button onclick={() => (moved = !moved)}>Move</button>
+<div
+	{@attach mercury({
+		animate: { x: moved ? 200 : 0, y: 0 },
+		transition: { duration: 0.6, path: arc({ strength: 0.5 }) }
+	})}
+></div>
+```
+
+The path runs between the old and new `x` and `y`. `arc()` takes these options:
+
+- `strength`: how far the curve bends, as a fraction of the distance. Defaults to `0.5`.
+- `peak`: where along the path the curve is highest, from 0 to 1. Defaults to `0.5`.
+- `direction`: `'cw'` or `'ccw'` fixes the side the curve bends to.
+- `rotate`: `true` turns the element to follow the curve. A number from 0 to 1 scales the turn.
+
+## Utilities
+
+Motion's math helpers are plain functions:
+
+```ts
+import { clamp, distance, interpolate, mix, pipe, progress, wrap } from 'motion';
+
+clamp(0, 100, 150); // 100
+wrap(0, 100, 150); // 50
+mix(0, 100, 0.5); // 50
+progress(0, 100, 25); // 0.25
+distance(10, 40); // 30
+interpolate([0, 100], [0, 1])(50); // 0.5
+pipe(
+	(v: number) => v * 2,
+	(v: number) => v + 1
+)(5); // 11
+```
+
+`clamp`, `wrap` and `progress` take the value last. `mix` without a third argument and `interpolate` return a function. See [clamp](https://motion.dev/docs/clamp), [wrap](https://motion.dev/docs/wrap), [mix](https://motion.dev/docs/mix), [progress](https://motion.dev/docs/progress), [distance](https://motion.dev/docs/distance) and [pipe](https://motion.dev/docs/pipe).
+
+[`delay`](https://motion.dev/docs/delay) runs a callback after a number of seconds, on Motion's frame loop. It returns a function that cancels it. [`frame`](https://motion.dev/docs/frame) schedules work on the same loop: `frame.read` to measure, `frame.update` to compute, `frame.render` to write. Pass `true` as the second argument to run every frame, and stop with `cancelFrame`:
+
+```ts
+import { cancelFrame, delay, frame } from 'motion';
+
+const cancel = delay(() => console.log('half a second later'), 0.5);
+
+const update = ({ delta }: { delta: number }) => console.log(delta);
+frame.update(update, true);
+cancelFrame(update);
+```
+
+## Easing functions
+
+Any `ease` option takes an [easing function](https://motion.dev/docs/easing-functions) as well as a name like `'easeOut'`:
+
+```svelte
+<script lang="ts">
+	import { mercury } from '@omicrxn/mercury';
+	import { anticipate, backOut, cubicBezier, easeIn, mirrorEasing, steps } from 'motion';
+</script>
+
+<div {@attach mercury({ animate: { x: 100 }, transition: { ease: cubicBezier(0.17, 0.67, 0.83, 0.67) } })}></div>
+<div {@attach mercury({ animate: { x: 100 }, transition: { ease: steps(4) } })}></div>
+<div {@attach mercury({ animate: { scale: 1.2 }, transition: { ease: backOut } })}></div>
+<div {@attach mercury({ animate: { x: 100 }, transition: { ease: anticipate } })}></div>
+<div {@attach mercury({ animate: { x: 100 }, transition: { ease: mirrorEasing(easeIn) } })}></div>
+```
+
+`mirrorEasing` turns an ease-in into an ease-in-out.
+
+[`stagger()`](https://motion.dev/docs/stagger) offsets each child of a variant. Put it in the parent's `delayChildren`, for example `transition: { delayChildren: stagger(0.05, { from: 'last' }) }`. See [Variants](/api/variants#orchestration).
+
+## Observers
+
+`whileHover`, `whileTap` and `whileInView` cover animations on `mercury()` elements. To run your own code instead, use Motion's observers. Each returns a function that stops it, so it fits in an attachment:
+
+```svelte
+<script lang="ts">
+	import { mercury } from '@omicrxn/mercury';
+	import { hover, inView, press, resize } from 'motion';
+
+	let seen = $state(false);
+	let width = $state(0);
+</script>
+
+<section
+	{@attach mercury({ initial: { opacity: 0 }, whileInView: { opacity: 1 } })}
+	{@attach (element) => inView(element, () => {
+		seen = true;
+	})}
+	{@attach (element) => resize(element, (_, size) => {
+		width = size.width;
+	})}
+></section>
+
+<button
+	{@attach (element) => hover(element, () => {
+		console.log('hover start');
+		return () => console.log('hover end');
+	})}
+	{@attach (element) => press(element, () => {
+		console.log('press start');
+		return () => console.log('press end');
+	})}
+>
+	Press
+</button>
+```
+
+- [`inView`](https://motion.dev/docs/inview) calls back when the element enters the viewport. Return a function to run when it leaves.
+- [`resize`](https://motion.dev/docs/resize) calls back with the element's new `width` and `height`. Pass only a callback to watch the window.
+- [`hover`](https://motion.dev/docs/hover) and [`press`](https://motion.dev/docs/press) call back on start. Return a function to run on end.
+- [`scroll`](https://motion.dev/docs/scroll) calls back with scroll progress, or drives an animation. For motion values, use [`scrollValues()`](/api/motion-values#scroll).
+
+[`animateView()`](https://motion.dev/docs/animate-view) animates a DOM change with a view transition. Svelte updates the DOM after the state changes, so await `tick()` inside the update:
+
+```svelte
+<script lang="ts">
+	import { tick } from 'svelte';
+	import { animateView } from 'motion';
+
+	let expanded = $state(false);
+
+	function toggle() {
+		animateView(async () => {
+			expanded = !expanded;
+			await tick();
+		}).enter({ opacity: [0, 1] });
+	}
+</script>
+
+<button onclick={toggle}>Toggle</button>
+{#if expanded}
+	<p>More details</p>
+{/if}
+```

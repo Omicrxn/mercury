@@ -5,16 +5,22 @@ description: Animate elements as they're added and removed, like Motion's Animat
 
 ## Overview
 
-Mercury's `presence` is the equivalent of Motion's `<AnimatePresence>` — without the wrapper component. It's a Svelte transition, so it goes directly on the element whose mounting and unmounting you want to animate, and Svelte keeps the element in the page until its exit has played.
+`presence` is Mercury's version of Motion's `<AnimatePresence>`, without the wrapper component. It's a Svelte transition, so you put it on the element whose mount and unmount you want to animate. Svelte keeps the element in the page until its exit has played.
 
-There are two ways to describe the animation:
+You can describe the animation in two ways:
 
-- **Motion-style:** `initial`, `animate` and `exit` on the element's [`mercury()`](/api/animate) attachment, with `presence` marking it as a presence child. This supports everything Motion's `exit` does — variants, `custom`, orchestrated children.
-- **Shorthand:** `initial` and `exit` on `presence` itself, animating to and from the element's CSS. No attachment needed.
+- **Motion-style.** Put `initial`, `animate` and `exit` on the element's [`mercury()`](/api/animate) attachment, and add `presence` to mark it as a presence child. This supports everything Motion's `exit` does, including variants, `custom` and orchestrated children.
+- **Shorthand.** Put `initial` and `exit` on `presence` itself. The element animates to and from its own CSS, with no attachment.
 
 ## Motion-style
 
 ```svelte
+<script lang="ts">
+	import { mercury, presence } from '@omicrxn/mercury';
+
+	let show = $state(true);
+</script>
+
 {#if show}
 	<div
 		transition:presence
@@ -44,10 +50,12 @@ This maps one-to-one from Motion:
 </AnimatePresence>
 ```
 
-The exit runs through Motion's animation state, so it can be a [variant](/api/variants), and children with variants exit with it — staggered, or before or after it with `when`:
+The exit runs through Motion's animation state, so it can be a [variant](/api/variants). Children with variants exit with it. They can stagger, or run before or after the parent with `when`:
 
 ```svelte
 <script lang="ts">
+	import { mercury, presence, type Variants } from '@omicrxn/mercury';
+
 	const menu: Variants = {
 		open: { opacity: 1, transition: { staggerChildren: 0.05 } },
 		closed: { opacity: 0, transition: { when: 'afterChildren', staggerChildren: 0.03 } }
@@ -67,14 +75,16 @@ The exit runs through Motion's animation state, so it can be a [variant](/api/va
 {/if}
 ```
 
-Svelte removes the element as soon as the whole exit — children included — has finished.
+Svelte removes the element once the whole exit has finished, children included.
 
 ### Exit variants and `custom`
 
-An exiting element no longer receives new props, but its exit may depend on state that changed since — like which way a slideshow is going. As with `<AnimatePresence custom>`, the `custom` on `presence` is passed to the exit's dynamic variants:
+An exiting element no longer receives new props. Its exit can still depend on state that changed after it started leaving, such as the direction a slideshow moves. As with `<AnimatePresence custom>`, Mercury passes the `custom` value on `presence` to the exit's dynamic variants:
 
 ```svelte
 <script lang="ts">
+	import { mercury, presence, type Variants } from '@omicrxn/mercury';
+
 	const slide: Variants = {
 		enter: (dir: number) => ({ x: dir * 120, opacity: 0 }),
 		center: { x: 0, opacity: 1 },
@@ -119,13 +129,13 @@ Without an attachment, describe the hidden state on `presence`:
 {/if}
 ```
 
-- **`initial`** — the hidden state the element enters **from**. It animates from these values to its own CSS styles.
-- **`exit`** — the values the element animates **to** before it's removed.
-- **`transition`** — shared by both directions. Each side can override it with its own `transition`, e.g. `exit: { opacity: 0, transition: { duration: 0.15 } }`.
+- **`initial`** is the hidden state the element enters from. The element animates from these values to its own CSS styles. An array value is a full keyframe list, for example `opacity: [0, 0.5, 1]`.
+- **`exit`** holds the values the element animates to before Svelte removes it.
+- **`transition`** applies to both directions. Each side can override it with its own `transition`, for example `exit: { opacity: 0, transition: { duration: 0.15 } }`.
 
-Your CSS stays the resting state: once an enter finishes, Mercury hands the animated properties back to the element's styles, so an element that entered from `height: 0` keeps following its content, and an `opacity` class keeps applying. Transform values (`x`, `y`, `scale`, `rotate`…) settle at their identity.
+Your CSS stays the resting state. When an enter finishes, Mercury gives the animated properties back to the element's styles. An element that entered from `height: 0` keeps following its content, and an `opacity` class keeps applying. Transform values (`x`, `y`, `scale`, `rotate` and the rest) settle at their identity values.
 
-For simple cases, skip `initial`/`exit` and pass the hidden state directly. Enters animate **from** it, exits **to** it:
+For simple cases, skip `initial` and `exit` and pass the hidden state directly. Enters animate from it, and exits animate to it:
 
 ```svelte
 <div transition:presence={{ opacity: 0, y: 25 }} />
@@ -136,12 +146,12 @@ For simple cases, skip `initial`/`exit` and pass the hidden state directly. Ente
 
 ## Options
 
-These go on `presence` with either style:
+These options go on `presence` with either style:
 
-- **`mode`** — `'sync' | 'wait' | 'popLayout'`, matching `<AnimatePresence mode>`.
-- **`anchorX`** / **`anchorY`** — with `popLayout`, the edges an exiting element is pinned from: `'left' | 'right'` (default `'left'`, which follows the writing direction) and `'top' | 'bottom'` (default `'top'`). Matches `<AnimatePresence anchorX anchorY>`.
-- **`custom`** — data for the exit's dynamic variants (see above).
-- **`onExitComplete`** — called once the exit has finished, right before the element is removed.
+- **`mode`** is `'sync' | 'wait' | 'popLayout'`, like `<AnimatePresence mode>`. The default is `'sync'`.
+- **`anchorX`** and **`anchorY`** set the edges of the offset parent that a `popLayout` exit is pinned from. `anchorX` is `'left' | 'right'` (default `'left'`). `anchorY` is `'top' | 'bottom'` (default `'top'`). `anchorX` follows the writing direction, so in right-to-left text `'left'` pins from the right edge and `'right'` pins from the left. They match `<AnimatePresence anchorX anchorY>`.
+- **`custom`** is data for the exit's dynamic variants (see above).
+- **`onExitComplete`** runs once the exit has finished, right before Svelte removes the element.
 
 ```svelte
 <div transition:presence={{ onExitComplete: () => console.log('gone') }} />
@@ -149,13 +159,13 @@ These go on `presence` with either style:
 
 ## First render (`initial={false}`)
 
-Svelte transitions are _local_ by default: they don't play when an **ancestor** block mounts, only when the element's own block is added or removed. For the shorthand that's exactly `<AnimatePresence initial={false}>`; opt in to Motion's default with `|global`:
+Svelte transitions are _local_ by default. They play only when the element's own block is added or removed, not when an ancestor block mounts. For the shorthand, that matches `<AnimatePresence initial={false}>`. To get Motion's default and play on first render, add `|global`:
 
 ```svelte
 <div transition:presence|global={{ initial: { opacity: 0 }, exit: { opacity: 0 } }} />
 ```
 
-With the Motion-style attachment, `initial` plays whenever the element mounts, like a `motion.div`. Use `initial: false` to skip it.
+With the Motion-style attachment, `initial` plays whenever the element mounts, like a `motion.div`. Set `initial: false` to skip it.
 
 ## Modes (`sync`, `wait` and `popLayout`)
 
@@ -180,32 +190,32 @@ Quoting [Motion's documentation](https://motion.dev/docs/react-animate-presence#
 {/key}
 ```
 
-- **`mode: 'sync'`** (default) — entering and exiting elements animate at the same time.
-- **`mode: 'wait'`** — the entering element stays out of the page (`display: none`) until the exiting one has animated out and been removed, then animates in. Mercury coordinates this for `presence` and `mercury()` enters under the same parent element.
-- **`mode: 'popLayout'`** — the exiting element is pinned where it is with `position: absolute` at its measured size and offset, so siblings reflow immediately while it animates out. Like Motion, it's measured before the update and placed against its offset parent, and Mercury moves it back if its container shrinks around the children left. Give that container `position: relative` to keep the popped element clipped and stacked with it.
+- **`mode: 'sync'`** (default). Entering and exiting elements animate at the same time.
+- **`mode: 'wait'`**. The entering element is hidden with `display: none` until the exiting element finishes its exit. Then the exiting element is hidden and the entering one animates in. The exiting element's `mode` decides this. Mercury holds back an entering element that has a `presence` enter animation or a `mercury()` attachment, when it shares a parent element with the exiting one.
+- **`mode: 'popLayout'`**. The exiting element is pinned in place with `position: absolute` at its measured size and offset, so its siblings reflow right away while it animates out. As in Motion, Mercury measures it from before the update and places it against its offset parent. If the container shrinks around the remaining children, Mercury moves the element back to where it was. Mercury doesn't change the parent's `position`. Give the container `position: relative` so the popped element is clipped and stacked with it.
 
 ## Interruptions
 
-Presence animations are interruptible, like Motion's:
+Presence animations can be interrupted, like Motion's:
 
-- If an element is re-inserted while its exit is still running (a quick toggle back), it animates from wherever the exit left off back to its resting state, instead of replaying the enter.
-- If an exit starts mid-enter, it animates from the current state.
+- If you re-insert an element while its exit is still running (a quick toggle back), it animates from where the exit left off back to its resting state. It doesn't replay the enter.
+- If an exit starts during an enter, it animates from the current state.
 
 :::note
-`presence` respects the user's `prefers-reduced-motion` setting: the shorthand adds and removes elements without animating, and Motion-style exits follow Mercury's [reduced motion](/api/configuration#reduced-motion) rules.
+`presence` respects the user's `prefers-reduced-motion` setting. The shorthand adds and removes elements without animating. Motion-style exits follow Mercury's [reduced motion](/api/configuration#reduced-motion) rules.
 :::
 
 ## Accessibility
 
-Like `<AnimatePresence>`, an exiting element is made `inert` while it animates out, so focus and clicks can't land on something that's leaving. If the exit is reversed, it's interactive again.
+Like `<AnimatePresence>`, Mercury makes an exiting element `inert` while it animates out, so focus and clicks can't land on an element that's leaving. If the exit is reversed, the element is interactive again.
 
 ## Caveats & differences from Motion
 
-`presence` is built directly on Svelte transitions instead of a wrapper component. The common cases map over cleanly, but a few rules come from Svelte's model rather than Mercury and are worth knowing up front.
+`presence` is a Svelte transition, not a wrapper component. The common cases map over directly. A few rules come from Svelte's model rather than from Mercury, and they're worth knowing first.
 
 ### Exits inside a conditional parent need `|global`
 
-Svelte does **not** play a _local_ `out:` transition when a **parent** block (`{#if}`, `{#key}`, `{#each}`) is the thing being removed — it only plays local transitions when the element's own block is removed. If an ancestor block is destroyed, add the `|global` modifier so the exit still runs:
+Svelte plays a _local_ `out:` transition only when the element's own block is removed. It does **not** play it when a **parent** block (`{#if}`, `{#key}`, `{#each}`) is removed. If an ancestor block is destroyed, add the `|global` modifier so the exit still runs:
 
 ```svelte
 {#if open}
@@ -218,20 +228,20 @@ Svelte does **not** play a _local_ `out:` transition when a **parent** block (`{
 {/if}
 ```
 
-Rule of thumb: if the element's own `{#if}` toggles, local `presence` is fine; if an ancestor block is removed, use `presence|global`.
+As a rule, if the element's own `{#if}` toggles, local `presence` works. If an ancestor block is removed, use `presence|global`.
 
 ### `exit` needs `presence`
 
-Like Motion's `exit` outside `<AnimatePresence>`, an `exit` on the attachment does nothing unless the element has `transition:presence` or `out:presence`: without a transition, Svelte removes the element immediately.
+An `exit` on the attachment does nothing unless the element also has `transition:presence` or `out:presence`. Without a transition, Svelte removes the element at once. Motion's `exit` outside `<AnimatePresence>` behaves the same way.
 
 ### `mode` is set per element, not on a wrapper
 
-Motion sets `mode` once on `<AnimatePresence>`. In Mercury the mode lives on each element's `presence`. For a list, set the same `mode` on every item.
+Motion sets `mode` once on `<AnimatePresence>`. In Mercury, `mode` lives on each element's `presence`. For a list, set the same `mode` on every item.
 
 ### `popLayout` reflows siblings instantly
 
-Motion pairs `popLayout` with the `layout` prop so neighbours _animate_ to their new positions. Mercury's `popLayout` pops the exiting element out of flow; for a smooth reflow, add Mercury's [`layout`](/api/layout-animations) to the siblings.
+Motion pairs `popLayout` with the `layout` prop so that neighbours _animate_ to their new positions. Mercury's `popLayout` only takes the exiting element out of the flow. For a smooth reflow, add Mercury's [`layout`](/api/layout-animations) to the siblings.
 
 ### `wait` coordinates through the shared parent
 
-`wait` sequences the next enter after the current exit through the **shared parent element**. The entering and exiting elements must live under the same DOM parent — keyed swaps (`{#key}`) and `{#if}` / `{:else}` blocks normally satisfy this.
+`wait` starts the next enter after the current exit, and it matches them through their **shared parent element**. The entering and exiting elements must have the same DOM parent. Keyed swaps (`{#key}`) and `{#if}` / `{:else}` blocks usually meet this.

@@ -5,24 +5,26 @@ description: Animate elements with Motion's animation props, using the mercury a
 
 ## Overview
 
-`mercury()` is Mercury's equivalent of a `<motion.div>`. It is a Svelte [attachment](https://svelte.dev/docs/svelte/@attach) that takes the props of a Motion component — `initial`, `animate`, `exit`, `transition`, `variants`, the `while*` gestures, `drag` and the rest — and applies them to the element it's on:
+`mercury()` is Mercury's version of `<motion.div>`. It is a Svelte [attachment](https://svelte.dev/docs/svelte/@attach) that takes the props of a Motion component, such as `initial`, `animate`, `exit`, `transition`, `variants`, the `while*` gestures and `drag`. It applies them to the element it is on:
 
 ```svelte
 <script lang="ts">
 	import { mercury } from '@omicrxn/mercury';
 </script>
 
-<div {@attach mercury({ animate: { scale: 1.5, x: 50 } })} />
+<div {@attach mercury({ animate: { scale: 1.5, x: 50 } })}></div>
 ```
 
-Under the hood each element gets a Motion `VisualElement` and Motion's own animation state machine, the same engine `motion/react` runs on. Gesture states, variants and their propagation to children, `transitionEnd`, reduced motion and value velocity all behave as they do in Motion.
+Each element gets a Motion `VisualElement` and Motion's own animation state machine. This is the same engine that `motion/react` runs on. Gesture states, variants and their propagation to children, `transitionEnd`, reduced motion and value velocity all behave as they do in Motion.
 
 ## State-driven animation
 
-Attachments re-run when the state they read changes. Each run updates the same Motion node — like a React re-render of a motion component — so derive `animate` from `$state` and Mercury animates whatever changed:
+An attachment re-runs when the state it reads changes. Each run updates the same Motion node, like a React re-render of a motion component. Derive `animate` from `$state`, and Mercury animates whatever changed:
 
 ```svelte
 <script lang="ts">
+	import { mercury } from '@omicrxn/mercury';
+
 	let isSilent = $state(false);
 </script>
 
@@ -31,14 +33,14 @@ Attachments re-run when the state they read changes. Each run updates the same M
 		animate: { width: isSilent ? 148 : 128 },
 		transition: { type: 'spring', bounce: 0.5 }
 	})}
-/>
+></div>
 ```
 
-Values that didn't change don't replay, gestures in progress carry on, and an interrupted animation continues from its current value and velocity.
+Values that didn't change don't replay. Gestures in progress carry on. An interrupted animation continues from its current value and velocity.
 
 ## initial
 
-`initial` is the state the element renders before it animates to `animate` on mount:
+`initial` is the state the element renders in before it animates to `animate` on mount:
 
 ```svelte
 <div
@@ -46,13 +48,13 @@ Values that didn't change don't replay, gestures in progress carry on, and an in
 		initial: { opacity: 0, y: 16 },
 		animate: { opacity: 1, y: 0 }
 	})}
-/>
+></div>
 ```
 
-Set `initial: false` to render the element directly in its `animate` state, so only later changes animate (keyframe arrays start at their last frame):
+Set `initial: false` to render the element in its `animate` state from the start. Only later changes animate. Keyframe arrays start at their last frame:
 
 ```svelte
-<!-- no wiggle on mount; wiggles on every isSilent change -->
+<!-- No wiggle on mount. It wiggles on every isSilent change. -->
 <div
 	{@attach mercury({
 		initial: false,
@@ -60,18 +62,18 @@ Set `initial: false` to render the element directly in its `animate` state, so o
 			rotate: isSilent ? [0, -15, 5, -2, 0] : [0, 20, -15, 12.5, -10, 10, -7.5, 7.5, -5, 5, 0]
 		}
 	})}
-/>
+></div>
 ```
 
 Without `initial`, the element animates from its current styles.
 
 :::note[Server-rendered pages]
-Mercury applies `initial` before the browser paints an element that Svelte adds. Markup that came from the server is painted before Svelte hydrates it, so it shows its CSS styles first. For a flash-free entrance on server-rendered content, give the element its hidden state in CSS as well (`class="opacity-0"`), or animate it in with [`presence`](/api/presence).
+Mercury applies `initial` before the browser paints an element that Svelte adds. The browser paints server-rendered markup before Svelte hydrates it, so that markup shows its CSS styles first. To avoid a flash on server-rendered content, also give the element its hidden state in CSS (`class="opacity-0"`), or animate it in with [`presence`](/api/presence).
 :::
 
 ## exit
 
-`exit` is the state the element animates to before it's removed. Like Motion's `exit`, which needs `<AnimatePresence>`, it needs [`presence`](/api/presence) on the element so Svelte keeps it in the page until the exit has played:
+`exit` is the state the element animates to before Svelte removes it. Motion's `exit` needs `<AnimatePresence>`. Mercury's `exit` needs [`presence`](/api/presence) on the element, so Svelte keeps the element in the page until the exit has played:
 
 ```svelte
 {#if show}
@@ -82,23 +84,23 @@ Mercury applies `initial` before the browser paints an element that Svelte adds.
 			animate: { opacity: 1, scale: 1 },
 			exit: { opacity: 0, scale: 0.9 }
 		})}
-	/>
+	></div>
 {/if}
 ```
 
 ## Keyframes
 
-Arrays animate through each value in turn. `null` as the first keyframe means "the current value":
+An array animates through each value in turn. `null` as the first keyframe means the current value:
 
 ```svelte
-<div {@attach mercury({ animate: { y: [64, 0], scale: [null, 1.2, 1] } })} />
+<div {@attach mercury({ animate: { y: [64, 0], scale: [null, 1.2, 1] } })}></div>
 ```
 
-Position keyframes with `times` (one 0–1 value per keyframe) in the transition.
+To position the keyframes in time, set `times` in the transition, with one value from 0 to 1 per keyframe.
 
 ## Transition
 
-`transition` takes Motion's [transition options](https://motion.dev/docs/animate#transitions) — `duration`, `delay`, `ease`, `times`, `repeat`, springs, `inertia`, and more:
+`transition` takes Motion's [transition options](https://motion.dev/docs/animate#transitions), such as `duration`, `delay`, `ease`, `times`, `repeat`, and `type` for springs and inertia:
 
 ```svelte
 <div
@@ -106,10 +108,10 @@ Position keyframes with `times` (one 0–1 value per keyframe) in the transition
 		animate: { scale: 1.5 },
 		transition: { ease: 'circInOut', duration: 1, delay: 0.3 }
 	})}
-/>
+></div>
 ```
 
-Override it per value, with `default` for the rest:
+To override it for one value, add a key with that value's name. `default` covers the rest:
 
 ```svelte
 <div
@@ -117,13 +119,15 @@ Override it per value, with `default` for the rest:
 		animate: { x: 100, opacity: 1 },
 		transition: { default: { type: 'spring' }, opacity: { duration: 0.2, ease: 'linear' } }
 	})}
-/>
+></div>
 ```
 
-A target can carry its own `transition`, which wins over the attachment's: `whileHover: { scale: 1.1, transition: { duration: 0.1 } }`. `transitionEnd` sets values once the animation has finished:
+A target can carry its own `transition`, which wins over the attachment's. For example, `whileHover: { scale: 1.1, transition: { duration: 0.1 } }`.
+
+`transitionEnd` sets values once the animation has finished:
 
 ```svelte
-<div {@attach mercury({ animate: { opacity: 0, transitionEnd: { display: 'none' } } })} />
+<div {@attach mercury({ animate: { opacity: 0, transitionEnd: { display: 'none' } } })}></div>
 ```
 
 ### Easing
@@ -132,14 +136,14 @@ Pass any [Motion easing](https://motion.dev/docs/easing-functions) as `ease`:
 
 - **Named easings:** `linear`, `easeIn`, `easeOut`, `easeInOut`, `circIn`, `circOut`, `circInOut`, `backIn`, `backOut`, `backInOut`, `anticipate`
 - **Cubic bezier:** `ease: [0.39, 0.24, 0.3, 1]`
-- **Functions:** `ease: (progress) => progress * progress`, or Motion's `steps(4)`, `cubicBezier()`…
+- **Functions:** `ease: (progress) => progress * progress`, or Motion's `steps(4)` and `cubicBezier()`
 - **Per keyframe:** an array of easings, one between each pair of keyframes
 
 ### Repetition
 
-- `repeat`: number of repetitions (`Infinity` supported).
+- `repeat`: the number of repetitions. `Infinity` repeats forever.
 - `repeatType`: `'loop'`, `'reverse'` or `'mirror'`.
-- `repeatDelay`: delay in seconds between repetitions.
+- `repeatDelay`: the delay in seconds between repetitions.
 
 ```svelte
 <div
@@ -152,20 +156,22 @@ Pass any [Motion easing](https://motion.dev/docs/easing-functions) as `ease`:
 
 ### Springs
 
-Set `type: 'spring'`. Like Motion, springs are configured in one of two ways:
+Set `type: 'spring'`. As in Motion, you configure a spring in one of two ways:
 
-- **Duration-based** — `duration` (or `visualDuration`, the time to visually reach the target) and `bounce` (`0` to `1`, default `0.25`).
-- **Physics-based** — `stiffness`, `damping` and `mass`, plus `velocity`, `restSpeed` and `restDelta`. These pick up the velocity of an interrupted animation or gesture.
+- **Duration-based.** Set `duration`, or `visualDuration` (the time to visually reach the target), and `bounce`. A `bounce` of `0` means no bounce, and `1` is very bouncy. Negative values, down to `-1`, start quicker and ease more gently into the target. With `duration`, `bounce` defaults to `0.3`. With `visualDuration`, it defaults to `0`.
+- **Physics-based.** Set `stiffness`, `damping` and `mass`, plus `velocity`, `restSpeed` and `restDelta`. A physics-based spring picks up the velocity of an interrupted animation or gesture.
 
 ```svelte
-{@attach mercury({
-	animate: { rotate: 180 },
-	transition: { type: 'spring', stiffness: 150, damping: 20 }
-})}
+<div
+	{@attach mercury({
+		animate: { rotate: 180 },
+		transition: { type: 'spring', stiffness: 150, damping: 20 }
+	})}
+></div>
 ```
 
 :::warning[Don't mix the two]
-`duration` and `bounce` are ignored the moment any of `stiffness`, `damping`, or `mass` is set. Pick one configuration style per spring.
+If you set any of `stiffness`, `damping` or `mass`, Motion ignores `duration` and `bounce`. Pick one style per spring.
 :::
 
 ## Stagger
@@ -179,15 +185,15 @@ Give each element its own delay:
 			animate: { opacity: 1, y: [64, 0] },
 			transition: { delay: i * 0.05 }
 		})}
-	/>
+	></div>
 {/each}
 ```
 
-To stagger children from a parent — and in reverse on the way out — use [variants](/api/variants) with `staggerChildren`.
+To stagger children from a parent, and in reverse order on exit, use [variants](/api/variants) with `staggerChildren`.
 
 ## Animatable values
 
-Anything Motion animates: transforms as independent values (`x`, `y`, `scale`, `rotate`, `skewX`…), colors, CSS variables (`'--progress'`), `filter`, `clipPath`, `boxShadow`, `width` / `height` (including to and from `'auto'`), and SVG values such as `pathLength`, `pathOffset`, `cx` or `d` on SVG elements:
+Mercury animates anything Motion animates. That includes transforms as independent values (`x`, `y`, `scale`, `rotate`, `skewX` and the rest), colors, CSS variables (`'--progress'`), `filter`, `clipPath`, `boxShadow`, and `width` and `height` (including to and from `'auto'`). On SVG elements it also includes SVG values such as `pathLength`, `pathOffset`, `cx` and `d`:
 
 ```svelte
 <svg viewBox="0 0 100 100">
@@ -198,33 +204,40 @@ Anything Motion animates: transforms as independent values (`x`, `y`, `scale`, `
 </svg>
 ```
 
-Motion writes SVG values the browser supports as CSS properties — `cx`, `r`, `fill`, `strokeWidth`… — as inline styles, and the rest (`d`, `viewBox`) as attributes. An animated `fill` therefore overrides a stylesheet's `fill`, and the attribute keeps its first value: read the current one with `getComputedStyle()`. A looping `pathOffset` on a partial `pathLength` wraps around the path; set `pathSpacing: 1` to have the segment leave the path's end instead.
+Motion writes an SVG value as an inline style when the browser supports it as a CSS property, such as `cx`, `r`, `fill` and `strokeWidth`. It writes the rest, such as `d` and `viewBox`, as attributes. So an animated `fill` overrides a stylesheet's `fill`, and the `fill` attribute keeps its first value. Read the current value with `getComputedStyle()`.
+
+A looping `pathOffset` on a partial `pathLength` wraps around the path. Set `pathSpacing: 1` to make the segment leave the path's end instead.
 
 See [Motion's docs](https://motion.dev/docs/animate) for the full list.
 
 ## Events
 
-These mirror Motion's component events:
+These callbacks match Motion's component events:
 
-- `onAnimationStart(definition)` — an animation started.
-- `onAnimationComplete(definition)` — it finished. `definition` is the target or variant label.
-- `onUpdate(latest)` — every frame, with the latest values.
+- `onAnimationStart(definition)` runs when an animation starts.
+- `onAnimationComplete(definition)` runs when it finishes.
+- `onUpdate(latest)` runs every frame with the latest values.
+
+`definition` is the target or the variant label.
 
 ```svelte
-{@attach mercury({
-	animate: { x: 100 },
-	onAnimationStart: () => console.log('started'),
-	onAnimationComplete: (definition) => console.log('done', definition)
-})}
+<div
+	{@attach mercury({
+		animate: { x: 100 },
+		onAnimationStart: () => console.log('started'),
+		onAnimationComplete: (definition) => console.log('done', definition)
+	})}
+></div>
 ```
 
 ## Playback controls
 
-For imperative control, pass `instance`. It's called with the playback controls of the animations each change starts — `play()`, `pause()`, `stop()`, `cancel()`, a `finished` promise, a `completed` flag, and Motion's underlying `controls`:
+For imperative control, pass `instance`. Mercury calls it with playback controls for the animations that each change starts. The controls are `play()`, `pause()`, `stop()` and `cancel()`, a `finished` promise, `onComplete(onResolve, onReject)`, a `completed` flag, and Motion's underlying `controls`:
 
 ```svelte
 <script lang="ts">
 	import { mercury, type AnimationInstance } from '@omicrxn/mercury';
+
 	let animation = $state<AnimationInstance>();
 </script>
 
@@ -240,4 +253,4 @@ For imperative control, pass `instance`. It's called with the playback controls 
 <button onclick={() => animation?.pause()}>Pause</button>
 ```
 
-For timelines and sequences, use Motion's [`animate()`](https://motion.dev/docs/animate) directly — on an element Mercury animates it shares the same motion values.
+For timelines and sequences, use Motion's [`animate()`](https://motion.dev/docs/animate) directly. On an element that Mercury animates, Motion's `animate()` uses the same motion values. [Motion functions](/api/motion-functions) covers sequences, effects, `arc()` and utilities with Mercury.

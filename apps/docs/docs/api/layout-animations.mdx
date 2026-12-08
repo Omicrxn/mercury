@@ -5,11 +5,11 @@ description: Animate position, size, reordering, and shared elements with Mercur
 
 ## Overview
 
-Mercury uses Motion's layout projection engine to animate changes to an element's position and size. Update your Svelte state and CSS layout as usual, including `justify-content`, `flex-direction`, and `grid-template-columns`. Mercury measures the old and new layouts and animates between them with transforms.
+Mercury animates changes to an element's position and size with Motion's layout projection engine. You update your Svelte state and CSS layout as usual, including `justify-content`, `flex-direction`, and `grid-template-columns`. Mercury measures the layout before and after the change and animates between the two with transforms.
 
 ## Basic usage
 
-Create a layout group in your component's `<script>`, attach it to the example's container, and mark the elements that should animate with `layout.props()`.
+Create a layout group in your component's `<script>` and attach it to a container. Then mark the elements that should animate with `layout.props()`.
 
 ```svelte
 <script lang="ts">
@@ -33,19 +33,21 @@ Create a layout group in your component's `<script>`, attach it to the example's
 </button>
 ```
 
-The getter passed to `layout()` identifies the reactive state that changes the layout. Create the group once in `<script>` so Mercury can measure elements before Svelte updates the DOM. Create it in the component whose markup the change updates, or in one of its ancestors: Svelte updates parent components first, so a group in a child component measures after its parent's markup has already changed.
+The getter you pass to `layout()` is the trigger. It returns the reactive state that changes the layout. Create the group once, in `<script>`, so Mercury can measure the elements before Svelte updates the DOM.
+
+Create the group in the component whose markup the change updates, or in one of its ancestors. Svelte updates parent components first. A group in a child component measures too late, after the parent's markup has already changed.
 
 <Component path="flip" />
 
 ### Scoping a group
 
-`{@attach layoutGroup}` limits measurements to marked elements in that container, including the container itself if it has `layout.props()`. Use a separate group for each independent example or widget.
+With `{@attach layoutGroup}`, the group measures only the marked elements inside that container. The container itself counts when it has `layout.props()`. Use a separate group for each independent example or widget.
 
-Without an attachment, `layout()` measures marked elements throughout the document. Attaching a group limits its measurements, but does not namespace shared layout IDs. Give unrelated shared elements different IDs. For reusable components, prefix shared IDs with Svelte's `$props.id()`.
+Without an attachment, `layout()` measures marked elements in the whole document. Attaching a group limits what it measures, but it doesn't give shared layout IDs their own namespace. Give unrelated shared elements different IDs. In reusable components, prefix shared IDs with Svelte's `$props.id()`.
 
 ### Tracking arrays and objects
 
-The trigger tracks nested reactive values in arrays, plain objects, `Map`s and `Set`s (including `SvelteMap` and `SvelteSet`). Pass them directly to react to `push`, `splice`, reordering, or property changes. Class instances aren't walked: return the fields that matter, for example `layout(() => [board.columns, board.cards])`.
+The trigger tracks nested reactive values in arrays, plain objects, `Map`s and `Set`s, including `SvelteMap` and `SvelteSet`. Return them directly to react to `push`, `splice`, reordering, or property changes. The trigger doesn't look inside class instances. For those, return the fields that matter, for example `layout(() => [board.columns, board.cards])`.
 
 ```svelte
 <script lang="ts">
@@ -72,15 +74,15 @@ The trigger tracks nested reactive values in arrays, plain objects, `Map`s and `
 <button onclick={() => items.reverse()}>Reverse</button>
 ```
 
-Use a keyed `{#each}` block to preserve each item's DOM element. Those elements only need `layout.props()`. Reserve shared IDs for transitions between different elements.
+Use a keyed `{#each}` block so each item keeps its DOM element. Those elements need only `layout.props()`. Save shared IDs for transitions between two different elements.
 
-If several values affect the layout, return them together, for example `layout(() => [items, columns])`. A state change that does not move or resize marked elements starts no layout animation.
+If several values affect the layout, return them together, for example `layout(() => [items, columns])`. A state change that doesn't move or resize a marked element starts no layout animation.
 
 <Component path="flip-array" />
 
 ## Shared layout IDs
 
-Give two different elements the same `layout.props('id')` to animate between them when a conditional swaps one for the other.
+Give two different elements the same ID with `layout.props('id')`. When a conditional swaps one for the other, Mercury animates from the old element to the new one.
 
 ```svelte
 <script lang="ts">
@@ -109,17 +111,17 @@ Give two different elements the same `layout.props('id')` to animate between the
 </button>
 ```
 
-The card and its label each have a shared ID. Marking the label with `type: 'position'` keeps its text from stretching while the card changes size.
+The card and its label each have a shared ID. The label uses `type: 'position'`, so its text doesn't stretch while the card changes size.
 
-Render a moving tab indicator inside `{#if selected}`. Rendering an indicator for every tab and hiding the inactive ones with CSS leaves multiple elements competing for the same ID.
+Render a moving tab indicator inside `{#if selected}`. Don't render an indicator for every tab and hide the inactive ones with CSS. That leaves several elements with the same ID.
 
-Mercury also supports an overlapping pair, such as a card that stays mounted behind its expanded view. Adding the second element crossfades to it; removing it animates back to the original. While the second element is shown, the original keeps its place in the layout but is invisible. Use this intentionally when the original should remain mounted.
+The two elements can also overlap, for example a card that stays mounted behind its expanded view. When you add the second element, Mercury crossfades to it. When you remove it, Mercury animates back to the original. While the second element is shown, the original keeps its place in the layout but is invisible. Use this pattern only when the original should stay mounted.
 
 <Component path="layout-id" />
 
 ## Position and size
 
-An element marked with `layout.props()` animates both position and size. Mark its children too when they need scale correction during a parent resize. For text and icons that should only move, use `type: 'position'`.
+An element marked with `layout.props()` animates both its position and its size. Mark its children too when they need scale correction while the parent resizes. For text and icons that should only move, use `type: 'position'`.
 
 ```svelte
 <div {...layout.props()} style:width={expanded ? '320px' : '160px'}>
@@ -127,47 +129,48 @@ An element marked with `layout.props()` animates both position and size. Mark it
 </div>
 ```
 
-Use this markup inside a group that watches `expanded`.
+Put this markup inside a group that watches `expanded`.
 
 | `type`              | Animates                                                                        |
 | ------------------- | ------------------------------------------------------------------------------- |
 | Default             | Position and size                                                               |
-| `'position'`        | Position only; size changes apply instantly                                     |
+| `'position'`        | Position only. Size changes apply instantly.                                    |
 | `'size'`            | Size only                                                                       |
 | `'preserve-aspect'` | Position and size when the aspect ratio stays the same, otherwise position only |
 
-`layout.props` accepts options, an ID, or both: `layout.props('card-title', { type: 'position' })`.
+`layout.props` takes options, an ID, or both, for example `layout.props('card-title', { type: 'position' })`.
 
 <Component path="layout-position" />
 
 ## Options
 
-Pass Motion transition options directly, including spring settings. A layout animation runs once from the old layout to the new one, so repeat and playback options (`repeat`, `autoplay`, …) aren't accepted, and `type` is `'spring'`, `'tween'` or `'keyframes'`.
+Pass Motion transition options directly, including spring settings. A layout animation runs once, from the old layout to the new one. So `repeat`, `repeatType`, `repeatDelay`, `times` and `autoplay` aren't accepted, and `type` is `'spring'`, `'tween'` or `'keyframes'`.
 
 ```ts
 const layoutGroup = layout(() => selectedTab, {
-  transition: { type: 'spring', bounce: 0.2, duration: 0.5 },
-  shared: {
-    indicator: { type: 'spring', bounce: 0.4, duration: 0.6 }
-  },
-  callbacks: {
-    onPlay: () => console.log('Layout animation started'),
-    onComplete: () => console.log('Layout animation finished')
-  }
+	transition: { type: 'spring', bounce: 0.2, duration: 0.5 },
+	shared: {
+		indicator: { type: 'spring', bounce: 0.4, duration: 0.6 }
+	},
+	callbacks: {
+		onPlay: () => console.log('Layout animation started'),
+		onComplete: () => console.log('Layout animation finished')
+	}
 });
 ```
 
-- `transition` sets the [transition](/api/animate) for elements that change layout.
-- `shared` overrides the transition for a particular shared ID, such as `layout.props('indicator')` above.
-- `callbacks.onPlay` runs when a change starts layout animations. `callbacks.onComplete` runs after completion, including updates that start no animations. A change interrupted by another layout change doesn't complete; the new change reports its own.
+- `transition` sets the [transition](/api/animate) for every element that changes layout. Without it, an element uses its own `mercury()` transition if it has one, and otherwise Motion's default of 0.45 seconds with the easing `[0.4, 0, 0.1, 1]`.
+- `shared` overrides `transition` for one shared ID, such as `layout.props('indicator')` above.
+- `callbacks.onPlay` runs when a change starts layout animations.
+- `callbacks.onComplete` runs once they have all finished. It also runs for a change that starts no animations. A change that another layout change interrupts doesn't complete. The new change reports its own completion.
 
-Pass an options getter, such as `layout(() => selectedTab, () => ({ transition }))`, to read the options again on each change.
+To read the options again on each change, pass a getter, such as `layout(() => selectedTab, () => ({ transition }))`.
 
-Layout changes apply immediately when the user prefers reduced motion.
+When the user prefers reduced motion, layout changes apply immediately.
 
 ## Animating a one-off change
 
-Use `layout.animate(update, options)` to capture a layout change from an event handler. Put the state or DOM change inside `update` and pass a container as `scope` to limit measurements.
+Use `layout.animate(update, options)` to animate a layout change from an event handler. Put the state or DOM change inside `update`. Pass a container as `scope` to limit what Mercury measures.
 
 ```svelte
 <script lang="ts">
@@ -199,22 +202,22 @@ Use `layout.animate(update, options)` to capture a layout change from an event h
 <button onclick={toggleColumns}>Toggle columns</button>
 ```
 
-This takes the same options as `layout()`, plus `scope`. If omitted, the scope is the whole document. Use either a reactive group or `layout.animate()` for a given update so the same change is not measured twice.
+`layout.animate()` takes the same options as `layout()`, plus `scope`. Without `scope`, it measures the whole document. Animate each update with either a reactive group or `layout.animate()`, not both, so Mercury doesn't measure the same change twice.
 
-The returned promise resolves with Motion's playback controls. Wait for `finished` when subsequent work should happen after the animation.
+The returned promise resolves with Motion's playback controls for the layout animations. Use them to `pause()`, `play()` or `stop()` the animations, or to set `time` and `speed`. Wait for `finished` when later work has to run after the animation.
 
 ```ts
 const animation = await layout.animate(() => (columns = 2), { scope: grid });
 await animation.finished;
 ```
 
-The example below also uses `layout.animate()` to toggle a CSS class directly on the grid.
+The example below also uses `layout.animate()` to toggle a CSS class on the grid, a DOM change that Svelte doesn't track.
 
 <Component path="layout-animate" />
 
 ## Marking elements with `mercury()`
 
-Elements that already have a [`mercury()`](/api/animate) attachment can be marked through it instead, with Motion's prop names:
+If an element already has a [`mercury()`](/api/animate) attachment, you can mark it through that attachment instead. Use Motion's prop names.
 
 ```svelte
 <div {@attach mercury({ layout: true, whileHover: { scale: 1.05 } })}></div>
@@ -222,33 +225,35 @@ Elements that already have a [`mercury()`](/api/animate) attachment can be marke
 <p {@attach mercury({ layout: 'position' })}>Moves without stretching</p>
 ```
 
-`layout` takes `true`, `'position'`, `'size'` or `'preserve-aspect'`. They also accept Motion's other layout props:
+`layout` takes `true`, `'position'`, `'size'` or `'preserve-aspect'`, like `type` above. It also takes `'x'` or `'y'`, which animate only that axis. The attachment also takes Motion's other layout props.
 
-- `onLayoutAnimationStart` / `onLayoutAnimationComplete` — this element's layout animation started or finished.
-- `layoutScroll` — on a scrollable container, accounts for its scroll offset when measuring the children.
-- `layoutRoot` — on a `position: fixed` container, measures the children relative to it.
-- `layoutCrossfade: false` — shared elements swap without crossfading.
-- `layoutAnchor` — the point of the parent a child's layout is measured from while both animate. The default `{ x: 0, y: 0 }` is the top-left corner; `{ x: 0.5, y: 0.5 }` keeps a child centred in a parent that grows from one side, and `false` animates the child on its own.
+- `onLayoutAnimationStart` and `onLayoutAnimationComplete` run when this element's layout animation starts and finishes.
+- `layoutScroll` goes on a scrollable container. Mercury then accounts for its scroll offset when it measures the children.
+- `layoutRoot` goes on a `position: fixed` container. Mercury then measures the children relative to it.
+- `layoutCrossfade: false` makes shared elements swap without a crossfade.
+- `layoutAnchor` sets the point on the parent that a child's layout is measured from while both animate. The default, `{ x: 0, y: 0 }`, is the top-left corner. Use `{ x: 0.5, y: 0.5 }` to keep a child centered in a parent that grows from one side. Use `false` to animate the child on its own.
 
-The layout animation itself still runs when the group's trigger changes. A layout animation and the element's other animations share its motion values, so a hovered element can move to a new layout while it scales.
+The group's trigger still starts the layout animation. The layout animation and the element's other animations share its motion values, so a hovered element can move to a new layout while it scales.
 
 ## Mapping from Motion
 
-| motion/react                       | Mercury                                           |
-| ---------------------------------- | ------------------------------------------------- |
-| `<motion.div layout />`            | `<div {...layout.props()} />` or `mercury({ layout: true })` |
-| `<motion.div layoutId="card" />`   | `<div {...layout.props('card')} />` or `mercury({ layoutId: 'card' })` |
-| `<motion.div layout="position" />` | `<div {...layout.props({ type: 'position' })} />` |
-| `layoutDependency={value}`         | `layout(() => value)`                             |
-| `transition={{ layout: { … } }}`   | `layout(trigger, { transition: { … } })`          |
+| motion/react                       | Mercury                                                                                 |
+| ---------------------------------- | --------------------------------------------------------------------------------------- |
+| `<motion.div layout />`            | `<div {...layout.props()} />` or `mercury({ layout: true })`                            |
+| `<motion.div layoutId="card" />`   | `<div {...layout.props('card')} />` or `mercury({ layoutId: 'card' })`                  |
+| `<motion.div layout="position" />` | `<div {...layout.props({ type: 'position' })} />` or `mercury({ layout: 'position' })` |
+| `layoutDependency={value}`         | `layout(() => value)`                                                                   |
+| `transition={{ layout: { … } }}`   | `layout(trigger, { transition: { … } })`                                                |
 
-Svelte updates the DOM without re-rendering the whole component, so the reactive API needs an explicit trigger. `layout.props()` writes `data-layout` and, when supplied, `data-layout-id`. You can also write the attributes directly, for example `<div data-layout="position">`.
+Svelte updates the DOM without re-rendering the whole component, so the reactive API needs an explicit trigger.
+
+`layout.props()` writes `data-layout` and, when you pass an ID, `data-layout-id`. You can also write the attributes yourself, for example `<div data-layout="position">`. The other layout props have attributes too: `data-layout-scroll`, `data-layout-root`, `data-layout-crossfade="false"` and `data-layout-anchor="0.5 0.5"` (or `"false"`). The crossfade and anchor attributes work only on an element that also has `data-layout` or `data-layout-id`.
 
 ## Border radius
 
-Mercury corrects `border-radius` while an element scales and interpolates the radius between shared elements. Radii can come from classes or inline styles, in pixels or percentages.
+Mercury corrects `border-radius` while an element scales, and it interpolates the radius between shared elements. The radius can come from a class or an inline style, in pixels or percentages.
 
 ## Things to know
 
-- **Transforms.** Mercury animates marked elements with `transform` and leaves `transform: none` inline when they settle, so a `transform` from your CSS no longer applies to them. Animate transforms with [`mercury({ animate })`](/api/animate), or put them on a wrapper. Tailwind 4's `translate-*`, `scale-*` and `rotate-*` utilities use their own CSS properties and keep working.
-- **Svelte's experimental async mode** (`experimental.async`) applies DOM updates before `$effect.pre` runs, so layout animations don't work with it yet.
+- **Transforms.** Mercury animates marked elements with `transform` and leaves `transform: none` inline when they settle. A `transform` from your CSS then no longer applies to them. Animate transforms with [`mercury({ animate })`](/api/animate), or put them on a wrapper. Tailwind 4's `translate-*`, `scale-*` and `rotate-*` utilities use their own CSS properties, so they keep working.
+- **Svelte's experimental async mode** (`experimental.async`) applies DOM updates before `$effect.pre` runs. Layout animations don't work with it yet.

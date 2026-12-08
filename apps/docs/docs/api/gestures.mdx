@@ -5,37 +5,39 @@ description: Hover, tap, focus, in-view, pan, drag and pinch gestures, with Moti
 
 ## Overview
 
-Mercury supports Motion's gestures through the same props. Each `while*` prop is a target (or [variant](/api/variants) label) that is active while the gesture is: Motion animates to it, and back to whatever is underneath when the gesture ends. Gestures stack by priority — `animate` < `whileInView` < `whileFocus` < `whileHover` < `whileTap` < `whileDrag` < `whilePinch` < `exit` — so a press on a hovered button animates from the hover state and returns to it on release.
+Mercury supports Motion's gestures through the same props. Each `while*` prop is a target, or a [variant](/api/variants) label. While the gesture is active, Motion animates to that target. When the gesture ends, Motion animates back to the state underneath.
 
-Each target can have its own `transition`; otherwise the attachment's `transition` is used.
+Gestures stack by priority, from lowest to highest: `animate`, `whileInView`, `whileFocus`, `whileHover`, `whileTap`, `whileDrag`, `whilePinch` and `exit`. So a press on a hovered button animates from the hover state, and returns to it on release.
+
+Each target can have its own `transition`. Without one, the target uses the attachment's `transition`.
 
 ## Hover
 
-- `whileHover`: target while the pointer is over the element.
-- `onHoverStart(event, info)` / `onHoverEnd(event, info)`.
+- `whileHover`: the target while the pointer is over the element.
+- `onHoverStart(event, info)` and `onHoverEnd(event, info)`. `info.point` is the pointer position.
 
-Hover ignores touch input, so a tap on a phone doesn't leave the element stuck in its hover state.
+Hover ignores touch input, so a tap on a phone doesn't leave the element stuck in its hover state. Hover also doesn't start while a drag is active.
 
 ```svelte
 <div
 	{@attach mercury({
 		whileHover: { scale: 1.1, transition: { type: 'spring', stiffness: 150, damping: 20 } }
 	})}
-/>
+></div>
 ```
 
 <Component path="hover" />
 
 ## Tap
 
-- `whileTap`: target while the element is pressed.
-- `onTapStart(event, info)` — the press began.
-- `onTap(event, info)` — the press ended on the element.
-- `onTapCancel(event, info)` — the pointer was released outside it.
-- `globalTapTarget`: end the press wherever the pointer is released.
-- `propagate: { tap: false }`: stop a press on this element from also pressing its ancestors.
+- `whileTap`: the target while the element is pressed.
+- `onTapStart(event, info)`: the press began.
+- `onTap(event, info)`: the press completed on the element.
+- `onTapCancel(event, info)`: the press ended without completing. For example, the pointer was released outside the element.
+- `globalTapTarget`: listen for the press on the whole page. A press starts from a pointer down anywhere, and a release anywhere completes it.
+- `propagate: { tap: false }`: a press on this element doesn't also press its ancestors.
 
-Presses work from the keyboard too: Enter presses a focused element. Like Motion, Mercury makes a tappable element focusable (`tabindex="0"`) if it isn't already. A disabled `<button>` doesn't respond.
+Presses work from the keyboard too. Enter presses a focused element. Like Motion, Mercury makes a tappable element focusable (`tabindex="0"`) if it isn't already. A disabled `<button>` doesn't respond.
 
 ```svelte
 <button {@attach mercury({ whileTap: { scale: 0.95 }, onTap: () => console.log('tapped') })}>
@@ -47,12 +49,12 @@ Presses work from the keyboard too: Enter presses a focused element. Like Motion
 
 ### Double tap, long press and repeat
 
-`tap` configures what counts as a completed press. `whileTap` and `onTapStart` still start on the first press; `onTap` fires only when the press completes, otherwise `onTapCancel` does.
+The `tap` option sets what counts as a completed press. `whileTap` and `onTapStart` still start on the first press. `onTap` fires only when the press completes. Otherwise `onTapCancel` fires.
 
-- `count`: quick, consecutive presses needed, e.g. `2` for a double tap. Default `1`.
+- `count`: the number of quick, consecutive presses needed. Use `2` for a double tap. Default `1`.
 - `countTimeout`: the most seconds allowed between those presses. Default `0.3`.
-- `hold`: seconds the final press must be held — a long press. Default `0`.
-- `repeat`: while held, `onTap` fires every `repeat` seconds and `whileTap` stays active — a stepper.
+- `hold`: the seconds the final press must be held, for a long press. Default `0`.
+- `repeat`: while the press is held, `onTap` fires every `repeat` seconds and `whileTap` stays active. Use it for a stepper.
 
 ```svelte
 <button {@attach mercury({ tap: { count: 2 }, onTap: like })}>Double tap</button>
@@ -66,7 +68,7 @@ Presses work from the keyboard too: Enter presses a focused element. Like Motion
 
 ## Focus
 
-`whileFocus` is active while the element has focus that the browser would show (`:focus-visible`) — keyboard focus, not a mouse click on a button.
+`whileFocus` is active while the element has focus that the browser shows (`:focus-visible`). Keyboard focus counts. A mouse click on a button doesn't.
 
 ```svelte
 <button {@attach mercury({ whileFocus: { scale: 1.08 } })}>Focus me</button>
@@ -76,13 +78,13 @@ Presses work from the keyboard too: Enter presses a focused element. Like Motion
 
 ## In view
 
-- `whileInView`: target while the element is in the viewport (or `viewport.root`).
-- `onViewportEnter(entry)` / `onViewportLeave(entry)`.
+- `whileInView`: the target while the element is in the viewport, or in `viewport.root`.
+- `onViewportEnter(entry)` and `onViewportLeave(entry)`.
 - `viewport`:
-  - `once`: stay in the in-view state after the first time.
-  - `root`: the scrollable ancestor to observe, as an element (e.g. from `bind:this`) or `{ current }`.
-  - `margin`: grow or shrink the detection area, like CSS margin (`'0px 0px -100px 0px'`).
-  - `amount`: how much of the element must be visible: `'some'` (default), `'all'`, or a 0–1 fraction.
+  - `once`: stay in the in-view state after the element first enters the view.
+  - `root`: the scrollable ancestor to observe. Pass an element (for example from `bind:this`) or a `{ current }` ref.
+  - `margin`: grow or shrink the detection area, like a CSS margin (`'0px 0px -100px 0px'`).
+  - `amount`: how much of the element must be visible. Use `'some'` (default), `'all'`, or a number from 0 to 1.
 
 ```svelte
 <div
@@ -91,7 +93,7 @@ Presses work from the keyboard too: Enter presses a focused element. Like Motion
 		whileInView: { opacity: 1, y: 0 },
 		viewport: { once: true, amount: 0.5 }
 	})}
-/>
+></div>
 ```
 
 <Component path="scroll" />
@@ -100,29 +102,33 @@ For animations linked to scroll position, see [Motion values](/api/motion-values
 
 ## Pan
 
-Pan reports a pointer moving across the element, without moving it:
+Pan reports a pointer that moves across the element. It doesn't move the element.
 
-- `onPanStart(event, info)`, `onPan(event, info)`, `onPanEnd(event, info)`, `onPanSessionStart(event, info)`.
-- `info` holds `point`, `delta`, `offset` (from the start) and `velocity`, in pixels.
+- `onPanSessionStart(event, info)`: the pointer went down. `info.point` is its position.
+- `onPanStart(event, info)`, `onPan(event, info)` and `onPanEnd(event, info)`.
+- For these three, `info` holds `point`, `delta`, `offset` (from the start) and `velocity`. `point`, `delta` and `offset` are in pixels. `velocity` is in pixels per second.
 
-Pan starts after the pointer moves 3px. For touch input, add `touch-action: none` (or `pan-y`…) to the element so the browser doesn't scroll instead.
+Pan starts after the pointer moves 3px. For touch input, set `touch-action: none` (or `pan-y`, for example) on the element. Otherwise the browser scrolls the page instead.
 
 ## Drag
 
-Set `drag: true` to make an element draggable, or `drag: 'x'` / `'y'` to lock it to one axis. Mercury runs Motion's drag gesture: the element follows the pointer through its `x` / `y` motion values, so it composes with every other animation, and flings with inertia when released.
+Set `drag: true` to make an element draggable. Set `drag: 'x'` or `drag: 'y'` to lock it to one axis. Mercury runs Motion's drag gesture. The element follows the pointer through its `x` and `y` motion values, so drag works together with every other animation. On release, the element keeps moving with inertia.
 
-- `whileDrag`: target while dragging.
-- `dragConstraints`: an element (e.g. from `bind:this`) or `{ current }` ref the element must stay inside, or pixel offsets from its position: `{ left: -100, right: 100, top: 0, bottom: 0 }`. It can also be a function, called as each drag starts, that returns the point to move the element to.
-- `dragElastic`: how far it can be pulled past its constraints: `0` (none) to `1` (freely), default `0.35`. Also `{ top, left, right, bottom }` per side, or `false`.
-- `dragMomentum`: fling with inertia on release (default `true`).
-- `dragTransition`: the inertia options — `power`, `timeConstant`, `bounceStiffness`, `bounceDamping`, `min`, `max`, `modifyTarget` to snap to a grid…
-- `dragSnapToOrigin`: animate back to the start on release (`true`, `'x'` or `'y'`).
-- `dragDirectionLock`: lock to the axis the pointer first moves along. `onDirectionLock(axis)` reports it.
-- `dragPropagation`: let a drag on this element also drag draggable ancestors.
+- `whileDrag`: the target while dragging.
+- `dragConstraints`: where the element can go. Pass one of these:
+  - An element (for example from `bind:this`) or a `{ current }` ref. The element must stay inside its box.
+  - Pixel offsets from the element's position: `{ left: -100, right: 100, top: 0, bottom: 0 }`.
+  - A function that drag calls as each drag starts. It returns a `DragPointConstraint`, and that object moves the element itself.
+- `dragElastic`: how far the element can be pulled past its constraints, from `0` (not at all) to `1` (freely). Default `0.35`. Pass `{ top, left, right, bottom }` to set each side (a missing side is `0`), or `false` for `0`.
+- `dragMomentum`: keep moving with inertia on release. Default `true`.
+- `dragTransition`: the inertia options, such as `power`, `timeConstant`, `bounceStiffness`, `bounceDamping`, `min`, `max`, and `modifyTarget` to snap to a grid.
+- `dragSnapToOrigin`: animate back to the start on release. Use `true`, `'x'` or `'y'`.
+- `dragDirectionLock`: lock to the axis the pointer first moves along. `onDirectionLock(axis)` reports that axis.
+- `dragPropagation`: a drag on this element also drags its draggable ancestors.
 - `dragListener: false`: only start drags through `dragControls`.
-- `onMeasureDragConstraints(constraints)`: adjust the measured constraints.
-- `_dragX` / `_dragY`: motion values to write the drag to instead of the element's `x` / `y`. The element stays put, so a drag can drive something else — a dial's rotation, a slider's value.
-- Events: `onDragStart(event, info)`, `onDrag(event, info)`, `onDragEnd(event, info)` and `onDragTransitionEnd()`.
+- `onMeasureDragConstraints(constraints)`: called with the measured constraints when `dragConstraints` is an element. Return new constraints to replace them.
+- `_dragX` and `_dragY`: motion values that drag writes to instead of the element's `x` and `y`. The element stays put, so a drag can drive something else, like a dial's rotation or a slider's value.
+- Events: `onDragStart(event, info)`, `onDrag(event, info)`, `onDragEnd(event, info)` and `onDragTransitionEnd()`. `info` is the same as for pan.
 
 ```svelte
 <script lang="ts">
@@ -139,19 +145,27 @@ Set `drag: true` to make an element draggable, or `drag: 'x'` / `'y'` to lock it
 			whileDrag: { scale: 1.1 }
 		})}
 		class="box"
-	/>
+	></div>
 </div>
 ```
 
 <Component path="drag" />
 
-Like Motion, Mercury sets `touch-action`, disables text selection and sets `draggable="false"` on draggable elements, so touch drags don't scroll the page and images and links don't start a native drag. Dragging works with constraints that move — they're measured when each drag starts and when the window or constraint element resizes.
+Like Motion, Mercury changes a few things on a draggable element, so touch drags don't scroll the page, and images and links don't start a native drag:
 
-Mercury also lets a focused draggable element move with the **arrow keys** (Shift for bigger steps), within its constraints. Set `dragKeyboard: false` to turn it off, or a number to change the 10px step.
+- `touch-action` is `none`. With `drag: 'x'` it is `pan-y`, and with `drag: 'y'` it is `pan-x`.
+- Text selection is off (`user-select: none`).
+- The element gets `draggable="false"`.
+
+When drag turns off, the element gets its own values back. With `dragListener: false`, Mercury changes none of them.
+
+Constraints can move. Drag measures them when each drag starts, and again when the window or the constraint element resizes.
+
+Mercury also lets a focused draggable element move with the arrow keys. This is a Mercury addition, not part of Motion. Each press moves the element 10px, and Shift makes the step 5 times larger. The element stays inside its constraints, unless they are a function. The element itself must have focus, and drag doesn't make it focusable. Use a `<button>`, or add `tabindex="0"`. Arrow keys don't fire the `onDrag` events or activate `whileDrag`. Set `dragKeyboard` to a number to change the step, or to `false` to turn it off.
 
 ### Drag controls
 
-To start a drag from somewhere else — a handle, or a pointerdown anywhere on the page — create drag controls and pass them to the draggable element. This is Motion's `useDragControls()`:
+Drag controls start a drag from another element, like a handle, or from a pointer down anywhere on the page. Create them and pass them to the draggable element. They match Motion's `useDragControls()`.
 
 ```svelte
 <script lang="ts">
@@ -163,24 +177,30 @@ To start a drag from somewhere else — a handle, or a pointerdown anywhere on t
 <div {@attach mercury({ drag: true, dragControls: controls, dragListener: false })}>Card</div>
 ```
 
-`controls.start(event, { snapToCursor: true })` centers the element on the pointer first. `controls.stop()` and `controls.cancel()` end the drag.
+`controls.start(event, options)` takes these options:
+
+- `snapToCursor`: center the element on the pointer first.
+- `distanceThreshold`: how far the pointer moves before the drag starts.
+- `immediate`: start the drag straight away, without waiting for the pointer to move.
+
+`controls.stop()` ends the drag like a release, with momentum and `onDragEnd`. `controls.cancel()` ends it with neither.
 
 <Component path="drag-controls" />
 
 ## Pinch
 
-Set `pinch: true` to scale, rotate and move an element with two fingers, a trackpad pinch or Safari's gesture events. The gesture writes the element's `scale`, `rotate`, `x` and `y` motion values, so it composes with drag and every other animation: a drag one of the touches started carries on from wherever the pinch leaves the element.
+Set `pinch: true` to scale, rotate and move an element with two fingers, a trackpad pinch or Safari's gesture events. Pass an object of options instead of `true` to change how it behaves. The gesture writes the element's `scale`, `rotate`, `x` and `y` motion values, so it works together with drag and every other animation. If one of the touches started a drag, the drag carries on from wherever the pinch leaves the element.
 
-- `whilePinch`: target while pinching.
+- `whilePinch`: the target while pinching.
 - `pinch` options:
-  - `scale`: `false` to turn scaling off, or `{ min, max }` to limit it.
-  - `rotate`: `false` to turn rotation off, or `{ min, max, snap }` — `snap` rotates to the nearest multiple of that many degrees on release.
-  - `pan`: move with the fingers' focal point (default `true`).
-  - `origin`: what scale and rotation pivot around: `'pointer'` (default) or `{ x, y }` as fractions of the element's size.
+  - `scale`: `false` turns scaling off. `{ min, max }` limits it.
+  - `rotate`: `false` turns rotation off. `{ min, max, snap }` limits it, and `snap` rotates to the nearest multiple of that many degrees on release.
+  - `pan`: move with the fingers' focal point. Default `true`.
+  - `origin`: the point that scale and rotation pivot around. Use `'pointer'` (default) or `{ x, y }` as fractions of the element's size. With `pan: false`, the default is the element's center.
   - `elastic`: how far scale and rotation can go past their limits, like `dragElastic`. Default `0.35`.
-  - `snapToOrigin`: animate back to scale `1` and rotation `0` on release.
-  - `transition`: the spring used to settle back inside the limits.
-  - `onStart(event, info)`, `onMove(event, info)`, `onEnd(event, info)`, with `info` holding `point`, `offset`, `scale` and `rotate`.
+  - `snapToOrigin`: on release, animate scale back to `1`, and rotation, `x` and `y` back to `0`.
+  - `transition`: the spring that animates values back inside their limits, to a `snap` angle, or to their origin.
+  - `onStart(event, info)`, `onMove(event, info)` and `onEnd(event, info)`. `info` holds `point`, `offset`, `scale` and `rotate`.
 
 ```svelte
 <img
@@ -195,4 +215,4 @@ Set `pinch: true` to scale, rotate and move an element with two fingers, a track
 
 <Component path="pinch" />
 
-Pinch sets `touch-action: none` on the element so the browser doesn't zoom or scroll the page instead. An element that sets its own `touch-action` keeps it, like `pan-y` for a list that still scrolls with one finger.
+Pinch sets `touch-action: none` on the element, so the browser doesn't zoom or scroll the page instead. An element with its own `touch-action` in its `style` attribute keeps it. For example, use `style="touch-action: pan-y"` for a list that still scrolls with one finger.

@@ -5,29 +5,27 @@ sidebar:
   icon: book-open
 ---
 
-Mercury is an animation library designed specifically for Svelte, created to bring powerful, expressive motion into modern Svelte applications—without adding unnecessary complexity or breaking away from Svelte’s core principles.
+Mercury is an animation library for Svelte 5. It brings [Motion](https://motion.dev/) to Svelte without wrapper components, and it keeps to how Svelte already works.
 
-Many existing animation solutions for Svelte either offer limited functionality, are deprecated or introduce awkward abstractions. Libraries like Framer Motion set a high bar for motion design in React, but adapting those patterns to Svelte often results in unexpected results and bloated code.
-
-Mercury was built to solve this gap.
+Other animation options for Svelte are often limited, deprecated, or built on awkward abstractions. Motion set the bar for motion design in React, but porting its React patterns to Svelte tends to produce surprising behavior and bloated code. Mercury fills that gap.
 
 ## Purpose
 
-Mercury aims to bring layout-aware, fine-grained animations to Svelte in a way that feels native. It focuses on:
+Mercury brings layout-aware, fine-grained animation to Svelte. It focuses on these areas:
 
-- **Attachment-based control** – Animations are declared using Svelte attachments, allowing direct manipulation of DOM elements without extra components or wrappers.
-- **Shared layout transitions** – Mercury enables elements to animate seamlessly across layouts using `layoutId`s, making complex interactions feel effortless.
-- **Presence animations** – Full support for presence animations brings component mount/unmount animations similar to what Framer Motion offers, but in a Svelte-native way.
-- **Minimal friction** – The API is designed to be declarative, composable, and minimal. It scales from simple transitions to advanced UI flows without boilerplate.
-- **Powered by Motion** - Mercury is built on [Motion](https://motion.dev/), so you get its mature, performant animation engine for free. You can continue using Motion's utilities, motion values, and other features seamlessly alongside Mercury.
+- **Attachments.** You declare animations with the `mercury()` Svelte attachment, which works on the DOM element directly. There are no extra components or wrappers.
+- **Shared layout transitions.** Elements with the same `layoutId` animate from one layout to the other.
+- **Presence animations.** `transition:presence` plays enter and exit animations when Svelte adds or removes an element, like Motion's `<AnimatePresence>`.
+- **Minimal API.** Options are declarative and composable. The same API covers a single fade and a multi-step UI flow, with no boilerplate.
+- **Motion's engine.** Mercury runs on Motion's animation engine. You can keep using Motion's `animate()`, motion values, utilities, and easings on the same elements.
 
 ## Philosophy
 
-The core philosophy behind Mercury is to enable expressive animation without compromising the clarity or structure of Svelte code. It builds upon Svelte’s strengths rather than abstracting them away, offering a motion system that is:
+Mercury adds animation without changing the structure of your Svelte code. It uses Svelte's own tools instead of hiding them. Its motion system is:
 
-- **Predictable** – Built on motion values, transitions, and layout animations that behave consistently.
-- **Flexible** – Easily integrated into existing components and layouts.
-- **Performant** – Lightweight and optimized for UI responsiveness.
-- **Made the Svelte Way** - Mercury is built with Svelte’s philosophy at its core. Instead of mimicking patterns from other frameworks, it embraces Svelte’s strengths—reactivity, attachments, and transitions—without forcing external abstractions or workarounds that don't apply in the Svelte ecosystem.
+- **Predictable.** Motion values, transitions, and layout animations behave the same way every time.
+- **Flexible.** You add it to existing components and layouts.
+- **Fast.** Animations run on Motion's engine and stay off Svelte's render path.
+- **Made the Svelte way.** Mercury does not copy patterns from other frameworks. It uses Svelte's reactivity, attachments, and transitions, so you don't need workarounds that make no sense in Svelte.
 
-Mercury makes advanced animations accessible to Svelte developers—without introducing unnecessary overhead or breaking the mental model of how Svelte works.
+Mercury gives Svelte developers advanced animation without extra overhead and without a new mental model.

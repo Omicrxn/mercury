@@ -5,7 +5,7 @@ description: Name animation states and orchestrate them across a tree of element
 
 ## Overview
 
-Variants are named targets. Define them in `variants` and refer to them by name in `initial`, `animate`, `exit` and the `while*` gestures — exactly like Motion:
+Variants are named targets. Define them in `variants`, then use their names in `initial`, `animate`, `exit`, and the `while*` gesture props. This works the same way as in Motion:
 
 ```svelte
 <script lang="ts">
@@ -18,26 +18,28 @@ Variants are named targets. Define them in `variants` and refer to them by name 
 	};
 </script>
 
-<div {@attach mercury({ variants, initial: 'closed', animate: open ? 'open' : 'closed' })} />
+<div {@attach mercury({ variants, initial: 'closed', animate: open ? 'open' : 'closed' })}></div>
 ```
 
 ## Propagation
 
-A variant label flows down to every descendant with a `mercury()` attachment that has `variants` but doesn't set the prop itself. So changing the parent's `animate` animates the whole tree, and children inherit gestures too (`whileHover: 'hover'` on the parent animates children's `hover` variants).
+A variant label passes down to each descendant that has a `mercury()` attachment with `variants` and doesn't set that prop itself. When you change the parent's `animate`, the whole tree animates. Children also inherit gestures. For example, `whileHover: 'hover'` on the parent animates each child's `hover` variant.
 
-Parents and children are found through the DOM, so they can live in different components. Set `inherit: false` on a child to cut it off from its parent's labels.
+Mercury finds parents and children through the DOM, so they can live in different components. To stop a child from receiving its parent's labels, set `inherit: false` on the child.
 
 ## Orchestration
 
-A variant's `transition` can sequence its children:
+A variant's `transition` can sequence its children with these options:
 
-- `delayChildren` — delay before the children start (a number, or Motion's `stagger()`).
-- `staggerChildren` — delay between each child, in document order.
-- `staggerDirection` — `-1` staggers from the last child.
-- `when` — `'beforeChildren'` or `'afterChildren'` runs the parent's own animation first or last.
+- `delayChildren`: the delay before the children start. Pass a number or Motion's `stagger()`.
+- `staggerChildren`: the delay between each child, in document order.
+- `staggerDirection`: `-1` staggers from the last child.
+- `when`: `'beforeChildren'` runs the parent's own animation first, and `'afterChildren'` runs it last.
 
 ```svelte
 <script lang="ts">
+	import { mercury, type Variants } from '@omicrxn/mercury';
+
 	const list: Variants = {
 		open: { transition: { staggerChildren: 0.06, delayChildren: 0.05 } },
 		closed: { transition: { staggerChildren: 0.04, staggerDirection: -1 } }
@@ -57,28 +59,30 @@ A variant's `transition` can sequence its children:
 
 <Component path="variants" />
 
-Children added later (say, a new `{#each}` item) animate into the parent's current variant on their own. Several added at once are staggered when the parent's `delayChildren` is Motion's `stagger()`: `delayChildren: stagger(0.05)`.
+A child added later, such as a new `{#each}` item, animates into the parent's current variant on its own. If you add several children at once, they stagger when the parent's `delayChildren` is Motion's `stagger()`, for example `delayChildren: stagger(0.05)`.
 
 ## Dynamic variants
 
-A variant can be a function of `custom`, returning a target:
+A variant can be a function. It receives the element's `custom` value and returns a target:
 
 ```svelte
 <script lang="ts">
+	import { mercury, type Variants } from '@omicrxn/mercury';
+
 	const variants: Variants = {
 		visible: (i: number) => ({ opacity: 1, transition: { delay: i * 0.1 } })
 	};
 </script>
 
 {#each items as item, i (item.id)}
-	<li {@attach mercury({ custom: i, variants, initial: { opacity: 0 }, animate: 'visible' })} />
+	<li {@attach mercury({ custom: i, variants, initial: { opacity: 0 }, animate: 'visible' })}></li>
 {/each}
 ```
 
-Functions also receive the element's current values and velocities as their second and third arguments.
+The function also receives the element's current values as its second argument and their velocities as its third.
 
-For exits, the `custom` passed to [`presence`](/api/presence) wins, because an exiting element no longer receives props — the [slideshow example](/api/presence#exit-variants-and-custom) relies on this.
+For exits, the `custom` you pass to [`presence`](/api/presence) wins, because an exiting element no longer receives props. The [slideshow example](/api/presence#exit-variants-and-custom) relies on this.
 
 ## Multiple labels
 
-Pass an array to apply several variants at once: `animate: ['visible', 'highlighted']`.
+To apply several variants at once, pass an array: `animate: ['visible', 'highlighted']`.

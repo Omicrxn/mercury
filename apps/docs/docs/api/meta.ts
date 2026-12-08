@@ -9,6 +9,7 @@ export default defineMeta({
 		"presence",
 		"layout-animations",
 		"motion-values",
+		"motion-functions",
 		"configuration",
 		"coming-from-motion",
 	],

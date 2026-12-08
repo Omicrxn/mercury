@@ -1,12 +1,13 @@
 # Mercury
 
-**Mercury** is [Motion](https://motion.dev/) for Svelte 5. It runs Motion's own engine — its animation state, variants, gestures, drag, pinch and layout projection — behind Svelte **attachments** and **transitions**, so Motion's props work in Svelte with no wrapper components.
+**Mercury** is [Motion](https://motion.dev/) for Svelte 5. It runs Motion's own engine (animation state, variants, gestures, drag, pinch and layout projection) behind Svelte **attachments** and **transitions**. You use Motion's props in Svelte, with no wrapper components.
 
 ## Documentation
 
 - [Introduction](https://mercury.uialchemy.com/docs)
 - [Getting Started](https://mercury.uialchemy.com/docs/getting-started)
 - [Coming from Motion](https://mercury.uialchemy.com/docs/api/coming-from-motion)
+- [Motion functions](https://mercury.uialchemy.com/docs/api/motion-functions)
 - [Examples](https://mercury.uialchemy.com/docs/examples)
 
 ## Mental model
@@ -22,13 +23,13 @@
 
 ## Features
 
-- **Motion's props** — `initial`, `animate`, `exit`, `transition` (springs, keyframes, per-value transitions), `transitionEnd`
-- **Variants** — named states that propagate to children, with `staggerChildren`, `delayChildren` and `when`
-- **Gestures** — `whileHover`, `whileTap` (with double tap, long press and repeat via `tap`), `whileFocus`, `whileInView` / `viewport`, pan, `pinch` / `whilePinch`, and Motion's full drag gesture (constraints, elasticity, momentum, snap to origin, drag controls)
-- **Presence animations** — enter/exit with `transition:presence` (`mode`, `custom`, `onExitComplete`)
-- **Layout animations** — Motion's layout engine: size/position transitions and shared `layoutId` morphs
-- **Motion values** — render motion values with `style`, scroll-linked values with `scrollValues()`
-- **Reduced motion** — respected everywhere, configurable with `motionConfig`
+- **Motion's props:** `initial`, `animate`, `exit`, `transition` (springs, keyframes, per-value transitions) and `transitionEnd`.
+- **Variants:** named states that pass down to children, with `staggerChildren`, `delayChildren` and `when`.
+- **Gestures:** `whileHover`, `whileTap` (double tap, long press and repeat through `tap`), `whileFocus`, `whileInView` with `viewport`, pan, `pinch` with `whilePinch`, and Motion's full drag gesture (constraints, elasticity, momentum, snap to origin and drag controls). A focused draggable element also moves with the arrow keys.
+- **Presence animations:** enter and exit with `transition:presence`, including `mode` (`sync`, `wait`, `popLayout`), `anchorX`, `anchorY`, `custom` and `onExitComplete`.
+- **Layout animations:** Motion's layout engine animates size and position changes, and shared `layoutId` elements morph into each other.
+- **Motion values:** render motion values with `style`, and get scroll-linked values from `scrollValues()`.
+- **Reduced motion:** respected everywhere, and configurable with `motionConfig`.
 
 ## Requirements
 
@@ -64,7 +65,7 @@ pnpm add @omicrxn/mercury motion
 ></div>
 ```
 
-Attachments re-run when the state they read changes. Each run updates the element's Motion node — like a React re-render — so only what changed animates and gestures in progress carry on.
+An attachment re-runs when the state it reads changes. Each run updates the element's Motion node, like a React re-render. Only the values that changed animate, and gestures in progress keep going.
 
 ### Variants
 
@@ -98,7 +99,7 @@ Attachments re-run when the state they read changes. Each run updates the elemen
 {/if}
 ```
 
-Or without an attachment, animating to and from the element's CSS: `transition:presence={{ initial: { opacity: 0 }, exit: { opacity: 0 } }}`.
+You can also skip the attachment. Then the element animates from `initial` to its CSS styles, and from its CSS styles to `exit`: `transition:presence={{ initial: { opacity: 0 }, exit: { opacity: 0 } }}`.
 
 ### Layout animations
 
@@ -115,7 +116,7 @@ Or without an attachment, animating to and from the element's CSS: `transition:p
 </div>
 ```
 
-`layout(trigger)` declares which state changes the layout (Motion's `layoutDependency`). Elements marked with `layout` / `layoutId` (or `layout.props()`) animate to their new size and position; two elements with the same `layoutId` morph into each other. Attach the group with `{@attach}` to scope it to a container, or wrap a one-off change in `layout.animate(() => { ... })`.
+`layout(trigger)` says which state changes the layout, like Motion's `layoutDependency`. Elements with `layout` or `layoutId` (or `layout.props()`) animate to their new size and position. Two elements with the same `layoutId` morph into each other. Attach the group with `{@attach}` to limit it to a container, or wrap a one-off change in `layout.animate(() => { ... })`.
 
 ### Drag
 
@@ -130,18 +131,18 @@ Or without an attachment, animating to and from the element's CSS: `transition:p
 | Export | Description |
 | --- | --- |
 | `mercury` | Attachment taking Motion's component props |
-| `presence` | Svelte transition: Motion's `AnimatePresence` for one element |
+| `presence` | Svelte transition that works like Motion's `AnimatePresence`, for one element |
 | `layout` | Layout animations: `layout(trigger, options)`, `layout.props(id?, options?)`, `layout.animate(update, options)` |
-| `motionConfig` | Attachment: Motion's `MotionConfig` for the elements inside |
-| `scrollValues` | Motion's `useScroll()`: scroll position and progress as motion values |
-| `createDragControls` | Motion's `useDragControls()` |
+| `motionConfig` | Attachment that works like Motion's `MotionConfig`, for the elements inside |
+| `scrollValues` | Scroll position and progress as motion values, like Motion's `useScroll()` |
+| `createDragControls` | Start a drag from another element, like Motion's `useDragControls()` |
 | `GooeyEffect` | SVG "gooey" filter component |
 
-Motion's own utilities — `motionValue`, `transformValue`, `springValue`, `stagger`, easing functions, `animate()` — are imported from `motion`.
+Import everything else from `motion`: `animate()` and timeline sequences, motion values, effects, `stagger`, easing functions and utilities. They work on the same elements Mercury animates. See [Motion functions](https://mercury.uialchemy.com/docs/api/motion-functions).
 
 ## Acknowledgments
 
-Mercury is built on the shoulders of giants. Special thanks to the creators and maintainers of [Svelte](https://svelte.dev/) and [Motion](https://motion.dev/) — Mercury's gesture features follow Motion's (MIT) — and to [@Char2sGu](https://github.com/Char2sGu) for helping integrate layout projections into the library.
+Thanks to the creators and maintainers of [Svelte](https://svelte.dev/) and [Motion](https://motion.dev/). Mercury's gesture features follow Motion's (MIT). Thanks also to [@Char2sGu](https://github.com/Char2sGu) for helping bring layout projection into the library.
 
 ## License
 
